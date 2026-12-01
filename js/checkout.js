@@ -106,7 +106,7 @@
               '<i class="fas fa-book-open"></i> 1–2장 무료 미리 읽기</a>'
             : '') +
         '</div>' +
-        '<div style="text-align:right;flex:0 0 auto">' +
+        '<div style="text-align:right;flex:0 0 auto;margin-left:auto">' +
           (p.listPrice > p.price ? '<span class="price-old">' + money(p.listPrice) + '</span>' : '') +
           '<span class="price" style="font-size:22px">' + money(p.price) + '</span>' +
           '<span class="plan__note" style="display:block">VAT 포함</span>' +

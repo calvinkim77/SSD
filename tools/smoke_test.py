@@ -4,7 +4,7 @@
     pip install playwright && python -m playwright install chromium   # 최초 1회
     python3 tools/smoke_test.py
 
-- 사이트를 로컬 http 서버로 띄우고 13개 페이지를 headless Chromium 으로 연다.
+- 사이트를 로컬 http 서버로 띄우고 13개 페이지를 headless Chromium 으로 연다 (데스크톱 + 390px 모바일).
 - 외부 요청(CDN·Yahoo 프록시·환율)은 전부 차단한다 → 네트워크 상태와 무관하게
   "샘플 데이터 폴백" 경로를 항상 같은 조건으로 검증한다.
 - tables/* 는 가짜 응답으로 대체해 결제 흐름을 검증한다.
@@ -78,6 +78,18 @@ def test_all_pages(browser, base):
         page.goto(base + name, wait_until='load')
         page.wait_for_timeout(600)
         check(not errors, f'{name}' + (f' → {errors[:3]}' if errors else ''))
+        page.close()
+
+
+def test_mobile_overflow(browser, base):
+    print('■ 모바일(390px) 가로 넘침 없음')
+    for name in PAGES:
+        page, errors = new_page(browser, base)
+        page.set_viewport_size({'width': 390, 'height': 844})
+        page.goto(base + name, wait_until='load')
+        page.wait_for_timeout(400)
+        over = page.evaluate('document.documentElement.scrollWidth - window.innerWidth')
+        check(over <= 0, f'{name} 가로 넘침 {over}px')
         page.close()
 
 
@@ -159,7 +171,7 @@ def main():
         exe = os.environ.get('CHROMIUM_PATH')
         browser = pw.chromium.launch(executable_path=exe) if exe else pw.chromium.launch()
         try:
-            for test in (test_all_pages, test_radar_and_stock, test_reader_preview,
+            for test in (test_all_pages, test_mobile_overflow, test_radar_and_stock, test_reader_preview,
                          test_checkout_forged_return, test_checkout_xss):
                 try:
                     test(browser, base)

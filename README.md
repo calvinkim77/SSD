@@ -380,7 +380,7 @@ window.SR_CONFIG = {
 | 브라우저 스모크 | `tools/smoke_test.py` | CI (`.github/workflows/ci.yml`), 로컬 수동 |
 
 정적 검사 항목: IIFE/전역 누수, literal `</script>`, 스크립트 로딩 순서, 푸터 투자 고지, 수급 실데이터 오표기, 로컬 링크·전자책 앵커, 테이블 스키마 ↔ fetch body 동기화, genspark 잔재.
-스모크 항목: 13페이지 JS 오류/404, 오프라인 샘플 폴백, 전자책 미리보기 제한, 결제 위조 URL 차단, 영수증 XSS.
+스모크 항목: 13페이지 JS 오류/404, 390px 모바일 가로 넘침, 오프라인 샘플 폴백, 전자책 미리보기 제한, 결제 위조 URL 차단, 영수증 XSS.
 npm 은 쓰지 않는다 (Python 표준 라이브러리 + Python Playwright).
 
 ## 11. 로컬 확인 방법

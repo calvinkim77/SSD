@@ -62,6 +62,7 @@ NON_IIFE_LEGACY = {'config.js', 'products.js', 'ebook-content.js'}
 FORBIDDEN_CLAIMS = [
     '실시간 수급', '실시간 외국인', '실시간 기관', '실시간 순매수',
     '실제 수급 데이터', 'KRX 실시간',
+    'SUPPLY RADAR / LIVE',  # 하드코딩 샘플 수급값 카드에 LIVE 라벨 금지 (index.html 히어로)
 ]
 
 

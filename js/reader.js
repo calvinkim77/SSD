@@ -110,7 +110,7 @@
     const locked = book.chapters.filter(isLocked);
     if (!locked.length) return '';
     return '<div class="reader-paywall" id="paywall">' +
-      '<div class="reader-paywall__mark"><i class="fas fa-lock-open"></i></div>' +
+      '<div class="reader-paywall__mark"><i class="fas fa-lock"></i></div>' +
       '<div class="reader-paywall__eyebrow">무료 미리보기는 여기까지</div>' +
       '<h3>' + PREVIEW_CHAPTERS + '장까지 읽으셨습니다. 나머지 ' + locked.length + '개 장은 풀 패키지에서 이어집니다.</h3>' +
       '<p>' + locked.map((c) => esc(c.no + '장 ' + c.title)).join(' · ') + '</p>' +
