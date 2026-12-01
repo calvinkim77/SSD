@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>전자책 읽기 | 수급 레이더 풀패키지</title>
+<meta name="description" content="수급 레이더 풀패키지 100페이지. 매집봉, 세력의 매집, 거래량, 우상향 종목 선별, 펀더멘탈과 기술적 분석까지.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/reader.css">
+</head>
+<body class="reader-body">
+
+<header class="site-header reader-header">
+  <nav class="nav" aria-label="주 메뉴">
+    <a href="index.html" class="brand" aria-label="수급레이더 홈">
+      <span class="brand__mark" aria-hidden="true">SR</span>
+      <span>
+        <span class="brand__text">수급<span>레이더</span></span>
+        <span class="brand__sub">Supply Radar</span>
+      </span>
+    </a>
+    <button class="nav-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navLinks"><i class="fas fa-bars"></i></button>
+    <div class="nav__links" id="navLinks">
+      <a href="radar.html" class="nav__link">수급 레이더</a>
+      <a href="lectures.html" class="nav__link">무료 강의</a>
+      <a href="courses.html" class="nav__link">정규 과정</a>
+      <a href="ebook.html" class="nav__link is-active">전자책</a>
+      <a href="pricing.html" class="nav__link">가격</a>
+    </div>
+    <div class="nav__cta">
+      <button class="btn btn-ghost btn-sm" id="tocToggle" type="button">
+        <i class="fas fa-list"></i> 목차
+      </button>
+      <button class="btn btn-primary btn-sm" id="printBtn" type="button">
+        <i class="fas fa-print"></i> 인쇄
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main class="reader-layout">
+
+  <!-- ===== 사이드바 목차 ===== -->
+  <aside class="reader-side" id="readerSide" aria-label="목차">
+    <div class="reader-side__head">
+      <div class="reader-side__title">수급 레이더</div>
+      <div class="reader-side__meta"><span id="pageCount">0</span>페이지 · 8장 32절</div>
+    </div>
+
+    <div class="reader-progress">
+      <div class="reader-progress__bar"><i id="progressBar" style="width:0%"></i></div>
+      <div class="reader-progress__label">
+        <span>읽기 진행</span>
+        <b class="mono" id="progressLabel">0%</b>
+      </div>
+    </div>
+
+    <nav class="reader-toc" id="readerToc">
+      <!-- JS -->
+    </nav>
+
+    <div class="reader-side__foot">
+      <a href="ebook.html" class="btn btn-ghost btn-sm btn-block"><i class="fas fa-arrow-left"></i> 상품 페이지</a>
+    </div>
+  </aside>
+
+  <!-- ===== 본문 ===== -->
+  <article class="reader-main" id="readerMain">
+    <div class="reader-cover">
+      <div class="reader-cover__badge">수급 레이더 풀패키지</div>
+      <h1 class="reader-cover__title">수급 레이더</h1>
+      <p class="reader-cover__sub">매집봉 · 세력의 매집 · 거래량 · 우상향</p>
+      <div class="reader-cover__line"></div>
+      <dl class="reader-cover__meta">
+        <div><dt>판본</dt><dd>2판 (개정증보)</dd></div>
+        <div><dt>분량</dt><dd>100페이지</dd></div>
+        <div><dt>구성</dt><dd>8장 32절</dd></div>
+        <div><dt>발행</dt><dd>2026.11</dd></div>
+      </dl>
+      <div class="reader-cover__warn">
+        <i class="fas fa-triangle-exclamation"></i>
+        이 책의 모든 수치와 사례는 <b>교육용 예시</b>입니다. 특정 종목의 매수·매도 권유가 아니며,
+        투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다.
+      </div>
+      <button class="btn btn-primary" id="startReadBtn" type="button" style="margin-top:26px">
+        <i class="fas fa-book-open"></i> 1장부터 읽기
+      </button>
+    </div>
+
+    <div id="bookContent"><!-- JS --></div>
+
+    <div class="reader-end">
+      <div class="reader-end__mark"><i class="fas fa-check"></i></div>
+      <h3>100페이지를 모두 읽었습니다</h3>
+      <p>체크리스트를 출력해 매수 전마다 확인해 보세요.
+         실제 종목에 적용하려면 <a href="radar.html">수급 레이더</a>에서 후보를 찾고 <a href="stock.html?code=000660">종목 분석</a>으로 검증하세요.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:20px">
+        <a href="radar.html" class="btn btn-primary btn-sm">레이더로 이동</a>
+        <a href="lectures.html" class="btn btn-ghost btn-sm">무료 강의 6편</a>
+      </div>
+    </div>
+  </article>
+</main>
+
+<!-- ===== 하단 진행 바 ===== -->
+<div class="reader-bottom">
+  <div class="reader-bottom__inner">
+    <button class="reader-nav-btn" id="prevBtn" type="button" aria-label="이전 장">
+      <i class="fas fa-chevron-left"></i>
+    </button>
+    <div class="reader-bottom__info">
+      <span class="mono" id="curChapterLabel">표지</span>
+      <div class="reader-bottom__track"><i id="bottomBar" style="width:0%"></i></div>
+    </div>
+    <button class="reader-nav-btn" id="nextBtn" type="button" aria-label="다음 장">
+      <i class="fas fa-chevron-right"></i>
+    </button>
+  </div>
+</div>
+
+<script src="js/ebook-content.js"></script>
+<script src="js/site.js"></script>
+<script src="js/reader.js"></script>
+<script src="https://www.genspark.ai/sandbox_inspect.js"></script><script src="https://www.genspark.ai/preview_badge.js" data-gs-lang="ko" defer></script></body>
+</html>

@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>운영 가이드 | 사업자등록·PG·정산계좌·세무·마케팅 정리</title>
+<meta name="description" content="교육 콘텐츠 판매를 위한 사업자등록, PG 결제 연동, 정산 계좌, 세무 처리, 마케팅 채널 운영을 한 장으로 정리한 실무 가이드.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .bz-card { border:1px solid var(--line); border-radius:18px; padding:26px; background:rgba(255,255,255,.02); margin-bottom:18px; }
+  .bz-card h2 { margin:0 0 8px; font-size:21px; display:flex; align-items:center; gap:10px; }
+  .bz-card h2 i { font-size:17px; color:var(--teal); }
+  .bz-card__lead { color:var(--muted); font-size:14px; line-height:1.75; margin:0 0 16px; }
+  .bz-table { width:100%; border-collapse:collapse; font-size:13.5px; }
+  .bz-table th,.bz-table td { padding:12px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top; }
+  .bz-table th { font-size:12px; letter-spacing:.06em; color:var(--muted-2); font-weight:600; }
+  .bz-table td:first-child { font-weight:600; white-space:nowrap; }
+  .bz-ok { color:var(--green); }
+  .bz-warn { color:var(--amber); }
+  .bz-todo { color:var(--muted-2); }
+  .bz-steps { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; margin-top:16px; }
+  .bz-step { border:1px solid var(--line); border-radius:14px; padding:18px; }
+  .bz-step__no { font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:.14em; color:var(--teal); }
+  .bz-step h4 { margin:8px 0 8px; font-size:14px; }
+  .bz-step p { margin:0; font-size:12.5px; line-height:1.7; color:var(--muted); }
+  .bz-check { list-style:none; padding:0; margin:14px 0 0; }
+  .bz-check li { display:flex; gap:10px; padding:9px 0; border-bottom:1px solid var(--line); font-size:13.5px; line-height:1.6; }
+  .bz-check li:last-child { border-bottom:none; }
+  .bz-check input { margin-top:3px; accent-color:#33E5D0; flex:none; }
+  @media (max-width:900px){ .bz-steps{grid-template-columns:1fr;} }
+  @media (max-width:640px){
+    .bz-card{padding:20px;}
+    .bz-table{font-size:12.5px;}
+    .bz-table th,.bz-table td{padding:10px 8px;}
+    .bz-table td:first-child{white-space:normal;}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav" aria-label="주 메뉴">
+    <a href="index.html" class="brand" aria-label="수급레이더 홈">
+      <span class="brand__mark" aria-hidden="true">SR</span>
+      <span>
+        <span class="brand__text">수급<span>레이더</span></span>
+        <span class="brand__sub">Supply Radar</span>
+      </span>
+    </a>
+    <button class="nav-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navLinks"><i class="fas fa-bars"></i></button>
+    <div class="nav__links" id="navLinks">
+      <a href="radar.html" class="nav__link">수급 레이더</a>
+      <a href="patterns.html" class="nav__link">패턴 사전</a>
+      <a href="ai-semis.html" class="nav__link">AI 반도체</a>
+      <a href="lectures.html" class="nav__link">무료 강의</a>
+      <a href="ebook.html" class="nav__link">전자책</a>
+      <a href="pricing.html" class="nav__link">가격</a>
+    </div>
+    <div class="nav__cta">
+      <a href="checkout.html?product=ebook-full" class="btn btn-ghost btn-sm">전자책 구매</a>
+      <a href="checkout.html?product=course-master" class="btn btn-primary btn-sm">수강 신청</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">HOME</a> / OPERATIONS</div>
+    <span class="eyebrow">운영 가이드</span>
+    <h1>사업자·결제·세무 <span class="grad-text">한 장 정리</span></h1>
+    <p>교육 콘텐츠를 실제로 판매할 때 필요한 행정·결제·정산·마케팅 절차를
+       순서대로 정리했습니다. 검색 노출을 위해 <b>noindex</b> 처리된 내부 문서입니다.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:24px">
+      <a href="#biz" class="btn btn-primary">사업자등록</a>
+      <a href="#pg" class="btn btn-ghost">PG 결제</a>
+      <a href="#tax" class="btn btn-ghost">세무</a>
+      <a href="#marketing" class="btn btn-ghost">마케팅</a>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 사업자등록 ===== -->
+<section class="section" id="biz">
+  <div class="container">
+    <article class="bz-card">
+      <h2><i class="fas fa-building-columns"></i> 1. 사업자등록</h2>
+      <p class="bz-card__lead">
+        온라인으로 교육 콘텐츠(전자책·강의)를 판매하고 <b>PG로 카드 결제</b>를 받으려면
+        사업자등록이 사실상 필요합니다. 개인 계좌로만 받으면 반복 결제·영수증·정산 처리가 불가능합니다.
+      </p>
+      <div class="bz-steps">
+        <div class="bz-step">
+          <div class="bz-step__no">STEP 1</div>
+          <h4>업종 선택</h4>
+          <p>온라인 교육·전자출판은 주로 <b>교육 서비스업</b> 또는 <b>출판·전자상거래</b>로 분류됩니다.
+             실제 업종 코드는 <b>세무사 확인</b>이 안전합니다.</p>
+        </div>
+        <div class="bz-step">
+          <div class="bz-step__no">STEP 2</div>
+          <h4>등록 신청</h4>
+          <p>홈택스에서 <b>개인사업자</b>로 신청하거나 세무대리인을 통해 처리합니다.
+             업태·종목을 실제 판매 형태에 맞게 기재합니다.</p>
+        </div>
+        <div class="bz-step">
+          <div class="bz-step__no">STEP 3</div>
+          <h4>사업용 계좌</h4>
+          <p>사업자 명의 <b>사업용 계좌</b>를 별도로 개설합니다.
+             PG 정산금이 이 계좌로 입금되므로 <b>개인 계좌와 분리</b>하는 것이 원칙입니다.</p>
+        </div>
+      </div>
+      <div class="notice-box" style="margin-top:18px">
+        <b>주의</b> — 업종·과세 유형(일반/간이)에 따라 세금과 세금계산서 발행 여부가 달라집니다.
+        이 페이지는 <b>일반적인 절차 안내</b>이며 세무 조언이 아닙니다. 반드시 <b>세무사 상담</b>을 받으세요.
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===== PG ===== -->
+<section class="section" id="pg">
+  <div class="container">
+    <article class="bz-card">
+      <h2><i class="fas fa-credit-card"></i> 2. PG(결제대행) 연동</h2>
+      <p class="bz-card__lead">
+        이 사이트는 <b>PG 어댑터</b>가 이미 코드로 준비되어 있습니다.
+        현재는 <b>데모 모드</b>로 주문·결제 기록만 저장하고, 실제 승인은 일어나지 않습니다.
+      </p>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table class="bz-table">
+            <thead><tr><th>항목</th><th>상태</th><th>필요한 것</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>데모 모드</td>
+                <td class="bz-ok">✅ 동작 중</td>
+                <td>없음 — 주문/결제 기록이 D1에 저장됨</td>
+              </tr>
+              <tr>
+                <td>토스페이먼츠</td>
+                <td class="bz-todo">⬜ 미연동</td>
+                <td><b>클라이언트 키</b> + <b>승인(confirm) 백엔드</b>. 승인은 시크릿 키가 필요해 <b>브라우저에서 불가</b></td>
+              </tr>
+              <tr>
+                <td>Stripe</td>
+                <td class="bz-todo">⬜ 미연동</td>
+                <td><b>publishable key</b> + <b>Checkout 세션 생성 백엔드</b></td>
+              </tr>
+              <tr>
+                <td>정산 계좌</td>
+                <td class="bz-todo">⬜ 미등록</td>
+                <td>PG 계약 시 <b>사업자 명의 계좌</b> 등록, 정산 주기 확인</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="notice-box" style="margin-top:18px;border-color:rgba(255,92,108,.35)">
+        <b>보안 원칙</b> — PG의 <b>시크릿 키는 절대 브라우저 코드에 넣으면 안 됩니다.</b>
+        사이트는 정적 파일이라 서버가 없으므로, 결제 승인을 위해서는
+        <b>별도 백엔드(Cloudflare Worker 등)</b>가 반드시 필요합니다.
+        현재 코드에는 키가 비어 있어 안전한 상태입니다.
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===== 세무 ===== -->
+<section class="section" id="tax">
+  <div class="container">
+    <article class="bz-card">
+      <h2><i class="fas fa-file-invoice-dollar"></i> 3. 세무 처리</h2>
+      <p class="bz-card__lead">
+        전자책·강의 판매는 <b>부가가치세</b> 과세 대상입니다(일반과세자 기준).
+        디지털 콘텐츠 특성상 <b>환불 정책</b>과 <b>증빙 발행</b>을 미리 정해두어야 분쟁이 줄어듭니다.
+      </p>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table class="bz-table">
+            <thead><tr><th>구분</th><th>내용</th><th>확인 사항</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>부가세</td>
+                <td>일반과세자는 매출의 10% 부가세 신고·납부</td>
+                <td>가격 표시를 <b>부가세 포함/별도</b>로 명확히</td>
+              </tr>
+              <tr>
+                <td>증빙</td>
+                <td>현금영수증·세금계산서·카드매출전표</td>
+                <td>PG 설정에서 자동 발행 여부 확인</td>
+              </tr>
+              <tr>
+                <td>환불</td>
+                <td>디지털 콘텐츠는 <b>청약철회 제한</b> 고지 필요</td>
+                <td>결제 전 화면에 고지 + 동의 체크 (현재 구현됨)</td>
+              </tr>
+              <tr>
+                <td>해외 판매</td>
+                <td>해외 결제 시 환율·수수료·세금 상이</td>
+                <td>USD 결제 시 <b>환차손익</b> 처리 방식 확인</td>
+              </tr>
+              <tr>
+                <td>장부</td>
+                <td>매출·비용 증빙 보관 (일반 5년)</td>
+                <td>PG 정산 내역과 D1 주문 기록 대사</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="notice-box" style="margin-top:18px">
+        <b>이 문서는 세무 조언이 아닙니다.</b> 세율·신고 기한·과세 유형은 개인 상황에 따라 다르므로
+        <b>세무사 확인</b>이 필수입니다.
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===== 마케팅 ===== -->
+<section class="section" id="marketing">
+  <div class="container">
+    <article class="bz-card">
+      <h2><i class="fas fa-bullhorn"></i> 4. 마케팅 채널 운영</h2>
+      <p class="bz-card__lead">
+        자동화할 수 있는 것과 <b>반드시 사람이 해야 하는 것</b>을 구분하는 게 중요합니다.
+        아래는 채널별로 실제 실행 가능한 범위입니다.
+      </p>
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table class="bz-table">
+            <thead><tr><th>채널</th><th>자동화 가능</th><th>사람이 필요한 것</th></tr></thead>
+            <tbody>
+              <tr>
+                <td>유튜브</td>
+                <td class="bz-warn">부분</td>
+                <td>기획·촬영·편집·썸네일. <b>업로드 스케줄링</b>은 자동화 가능</td>
+              </tr>
+              <tr>
+                <td>블로그/SEO</td>
+                <td class="bz-ok">높음</td>
+                <td>글 작성(템플릿화 가능). <b>sitemap·robots·구조화 데이터</b>는 이미 적용됨</td>
+              </tr>
+              <tr>
+                <td>뉴스레터</td>
+                <td class="bz-ok">높음</td>
+                <td>발송 자동화 가능. 구독자 확보는 사람이 유도해야 함</td>
+              </tr>
+              <tr>
+                <td>인스타/스레드</td>
+                <td class="bz-warn">부분</td>
+                <td>카드뉴스 제작. 예약 발행은 도구로 자동화 가능</td>
+              </tr>
+              <tr>
+                <td>텔레그램</td>
+                <td class="bz-ok">높음</td>
+                <td>채널 개설·봇 연동으로 <b>자동 발송</b> 가능. 유입은 사람이 만들어야 함</td>
+              </tr>
+              <tr>
+                <td>주식 카페·커뮤니티</td>
+                <td class="bz-warn">낮음</td>
+                <td><b>자동 수집(크롤링)은 약관 위반·차단 위험</b>. 직접 참여와 답변이 원칙</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="notice-box" style="margin-top:18px;border-color:rgba(255,92,108,.35)">
+        <b>중요</b> — 커뮤니티·카페 글을 <b>자동으로 긁어오는 것(크롤링)은</b> 대부분 사이트 약관에서
+        금지되며, 차단·법적 문제가 될 수 있습니다. 또한 <b>주식 종목 추천·리딩</b>은
+        자본시장법상 <b>무인가 투자자문</b>에 해당할 수 있어 별도 규제 대상입니다.
+        이 사이트는 <b>교육 콘텐츠</b>로만 운영해야 안전합니다.
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- ===== 체크리스트 ===== -->
+<section class="section">
+  <div class="container">
+    <article class="bz-card">
+      <h2><i class="fas fa-list-check"></i> 실행 체크리스트</h2>
+      <p class="bz-card__lead">클릭하면 브라우저에 저장됩니다. 실제 진행 상황을 표시하며 관리하세요.</p>
+      <ul class="bz-check" id="bzChecklist">
+        <li><input type="checkbox" data-bz="biz"><span>사업자등록 완료 (업종·과세유형 확정)</span></li>
+        <li><input type="checkbox" data-bz="acct"><span>사업용 계좌 개설 (개인 계좌와 분리)</span></li>
+        <li><input type="checkbox" data-bz="pg"><span>PG 계약 및 사업자 명의 정산 계좌 등록</span></li>
+        <li><input type="checkbox" data-bz="backend"><span>결제 승인용 백엔드(Worker) 구축 → 시크릿 키 서버 보관</span></li>
+        <li><input type="checkbox" data-bz="key"><span>config.js 에 클라이언트 키 입력 (시크릿 키는 절대 금지)</span></li>
+        <li><input type="checkbox" data-bz="tax"><span>세무사 상담 — 부가세·증빙·해외결제 처리 확인</span></li>
+        <li><input type="checkbox" data-bz="refund"><span>환불 정책 화면 고지 및 동의 절차 확인</span></li>
+        <li><input type="checkbox" data-bz="test"><span>실결제 종단 테스트 (소액 결제 → 정산 확인)</span></li>
+        <li><input type="checkbox" data-bz="ch"><span>마케팅 채널 2개 이상 개설 (블로그 + 뉴스레터 권장)</span></li>
+      </ul>
+    </article>
+  </div>
+</section>
+
+<div class="container">
+  <div class="disclaimer">
+    <b>면책</b> — 이 페이지는 <b>일반적인 절차 안내</b>이며 법률·세무·회계 조언이 아닙니다.
+    사업자등록·세무·PG 계약의 구체적 요건은 <b>세무사·법무사·PG사</b>에 확인해야 합니다.
+  </div>
+</div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> 수급레이더 Supply Radar. All rights reserved.</span>
+      <span class="mono">INTERNAL OPERATIONS DOC</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/config.js"></script>
+<script src="js/products.js"></script>
+<script src="js/site.js"></script>
+<script>
+/* 체크리스트 — localStorage 저장 */
+(function () {
+  'use strict';
+  var KEY = 'sr_biz_checklist_v1';
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('[data-bz]'));
+  if (!boxes.length) return;
+
+  var saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+
+  boxes.forEach(function (box) {
+    if (saved[box.dataset.bz]) box.checked = true;
+    box.addEventListener('change', function () {
+      saved[box.dataset.bz] = box.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* 저장 실패 무시 */ }
+    });
+  });
+})();
+</script>
+<script src="https://www.genspark.ai/sandbox_inspect.js"></script><script src="https://www.genspark.ai/preview_badge.js" data-gs-lang="ko" defer></script></body>
+</html>
