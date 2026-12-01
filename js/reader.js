@@ -40,6 +40,14 @@
   const secId = (chNo, secNo) => 'sec-' + chNo + '-' + String(secNo).replace(/\./g, '-');
   const chId = (chNo) => 'ch-' + chNo;
 
+  /* 무료 미리보기 범위: 1장 ~ PREVIEW_CHAPTERS 장까지만 본문을 렌더합니다.
+     나머지 장은 제목·요약·절 목록만 보여주고 구매 안내로 연결합니다.
+     ※ 화면 제한일 뿐입니다. 원고(js/ebook-content.js)가 배포물에 포함되는 한
+       완전한 보호가 아니며, 실제 보호는 본문을 서버(인증 후 전달)로 옮겨야 합니다. */
+  const PREVIEW_CHAPTERS = 2;
+  const BUY_URL = 'checkout.html?product=ebook-full';
+  const isLocked = (ch) => Number(ch.no) > PREVIEW_CHAPTERS;
+
   const CALL_OUT = {
     key: { icon: 'fa-key', label: 'KEY POINT' },
     warn: { icon: 'fa-triangle-exclamation', label: 'CAUTION' },
@@ -81,7 +89,39 @@
   }
 
   /* ---------- 본문 렌더 ---------- */
-  content.innerHTML = book.chapters.map((ch) => {
+  function renderLockedChapter(ch) {
+    const secs = (ch.sections || []).map((sec) =>
+      '<li id="' + secId(ch.no, sec.no) + '"><i class="fas fa-lock" aria-hidden="true"></i>' +
+        '<span class="mono">' + esc(sec.no) + '</span> ' + esc(sec.title) +
+        (sec.pages ? '<small>p. ' + esc(sec.pages) + '</small>' : '') +
+      '</li>'
+    ).join('');
+    return '<section class="reader-chapter reader-chapter--locked" id="' + chId(ch.no) + '">' +
+      '<div class="reader-chapter__head">' +
+        '<div class="reader-chapter__no">Chapter ' + pad2(ch.no) + ' · 구매 후 열람</div>' +
+        '<h2 class="reader-chapter__title">' + esc(ch.title) + '</h2>' +
+        (ch.summary ? '<p class="reader-chapter__summary">' + esc(ch.summary) + '</p>' : '') +
+      '</div>' +
+      '<ul class="reader-locked__list">' + secs + '</ul>' +
+    '</section>';
+  }
+
+  function renderPaywall() {
+    const locked = book.chapters.filter(isLocked);
+    if (!locked.length) return '';
+    return '<div class="reader-paywall" id="paywall">' +
+      '<div class="reader-paywall__mark"><i class="fas fa-lock-open"></i></div>' +
+      '<div class="reader-paywall__eyebrow">무료 미리보기는 여기까지</div>' +
+      '<h3>' + PREVIEW_CHAPTERS + '장까지 읽으셨습니다. 나머지 ' + locked.length + '개 장은 풀 패키지에서 이어집니다.</h3>' +
+      '<p>' + locked.map((c) => esc(c.no + '장 ' + c.title)).join(' · ') + '</p>' +
+      '<div class="reader-paywall__cta">' +
+        '<a href="' + BUY_URL + '" class="btn btn-primary"><i class="fas fa-book"></i> 풀 패키지 구매하기</a>' +
+        '<a href="ebook.html" class="btn btn-ghost">상품 자세히 보기</a>' +
+      '</div>' +
+    '</div>';
+  }
+
+  const previewHtml = book.chapters.filter((ch) => !isLocked(ch)).map((ch) => {
     const secs = (ch.sections || []).map((sec) =>
       '<section class="reader-sec" id="' + secId(ch.no, sec.no) + '">' +
         '<h3 class="reader-sec__title">' + esc(sec.title) +
@@ -100,12 +140,16 @@
       '</div>' + secs + '</section>';
   }).join('');
 
+  content.innerHTML = previewHtml + renderPaywall() +
+    book.chapters.filter(isLocked).map(renderLockedChapter).join('');
+
   /* ---------- 목차 렌더 ---------- */
   tocEl.innerHTML = book.chapters.map((ch) =>
-    '<div class="reader-toc__ch" data-ch="' + ch.no + '">' +
+    '<div class="reader-toc__ch' + (isLocked(ch) ? ' is-locked' : '') + '" data-ch="' + ch.no + '">' +
       '<button type="button" aria-expanded="false" aria-controls="toc-secs-' + ch.no + '">' +
         '<span class="reader-toc__num">' + pad2(ch.no) + '</span>' +
         '<span>' + esc(ch.title) + '</span>' +
+        (isLocked(ch) ? '<i class="fas fa-lock reader-toc__lock" aria-label="구매 후 열람"></i>' : '') +
       '</button>' +
       '<div class="reader-toc__secs" id="toc-secs-' + ch.no + '">' +
         (ch.sections || []).map((sec) =>
@@ -124,7 +168,7 @@
   const metaEl = document.querySelector('.reader-side__meta');
   if (metaEl) {
     metaEl.innerHTML = '<span id="pageCount">' + String(book.totalPages || 100) + '</span>페이지 · ' +
-      book.chapters.length + '장 ' + secTotal + '절';
+      book.chapters.length + '장 ' + secTotal + '절 · 무료 1–' + PREVIEW_CHAPTERS + '장';
   }
 
   /* ---------- 진행률 & 현재 장 ---------- */

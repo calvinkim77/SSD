@@ -50,6 +50,20 @@
 
   const product = () => products[state.productId];
 
+  /* 사용자 입력·URL 파라미터를 HTML에 넣을 때 반드시 거친다 (규칙 4) */
+  const esc = (v) => String(v == null ? '' : v)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+  function receiptRows(rows) {
+    return rows.map((r) =>
+      '<div class="receipt__row"><span>' + esc(r[0]) + '</span><b>' + (r[1] ? esc(r[1]) : '—') + '</b></div>'
+    ).join('');
+  }
+
   /* ---------- formatting ---------- */
   function money(krw) {
     if (state.region === 'GLOBAL') {
@@ -89,7 +103,7 @@
           (p.pages ? '<p style="font-size:12px;color:var(--muted-2);margin-top:8px;font-family:var(--font-mono)">' + p.pages + '</p>' : '') +
           (p.id === 'ebook-full'
             ? '<a href="read.html" style="display:inline-flex;align-items:center;gap:7px;margin-top:12px;font-size:12px;color:var(--teal)">' +
-              '<i class="fas fa-book-open"></i> 100페이지 미리 읽기</a>'
+              '<i class="fas fa-book-open"></i> 1–2장 무료 미리 읽기</a>'
             : '') +
         '</div>' +
         '<div style="text-align:right;flex:0 0 auto">' +
@@ -205,9 +219,7 @@
     if (extra && extra.paymentKey) rows.push(['결제 키', extra.paymentKey]);
     if (extra && extra.provider) rows.push(['PG', extra.provider]);
 
-    el.receiptBody.innerHTML = rows.map((r) =>
-      '<div class="receipt__row"><span>' + r[0] + '</span><b>' + (r[1] || '—') + '</b></div>'
-    ).join('');
+    el.receiptBody.innerHTML = receiptRows(rows);
 
     if (el.receiptTitle) {
       el.receiptTitle.textContent = (extra && extra.approved)
@@ -216,9 +228,8 @@
     }
     if (el.receiptNotice) {
       el.receiptNotice.innerHTML = (extra && extra.approved)
-        ? '<b>결제 완료</b> — 영수증과 이용 안내가 <b>' + order.buyer_email + '</b> 로 발송됩니다. ' +
-          '전자책은 마이페이지에서 즉시 열람할 수 있습니다.'
-        : '<b>' + ((extra && extra.label) || '데모(테스트) 모드') + '</b> — 실제 카드 승인 없이 주문과 결제 기록만 저장되었습니다. ' +
+        ? '<b>결제 완료</b> — 영수증과 이용 안내가 <b>' + esc(order.buyer_email) + '</b> 로 발송됩니다.'
+        : '<b>' + esc((extra && extra.label) || '데모(테스트) 모드') + '</b> — 실제 카드 승인 없이 주문과 결제 기록만 저장되었습니다. ' +
           '운영 시 <code>js/config.js</code> 의 <code>pg.provider</code> 를 <code>toss</code> 또는 <code>stripe</code> 로 바꾸면 실제 결제창이 열립니다.';
     }
 
@@ -486,20 +497,23 @@
       if (orderRowId) SR.pg.updateOrder(orderRowId, { status: '결제 완료' });
 
       if (el.receiptTitle) el.receiptTitle.textContent = '결제가 완료되었습니다';
-      el.receiptBody.innerHTML = [
+      el.receiptBody.innerHTML = receiptRows([
         ['주문번호', outcome.orderId],
         ['결제 금액', SR.formatKRW(outcome.amount || 0)],
         ['결제 키', outcome.paymentKey],
         ['상태', '승인 완료']
-      ].map((r) => '<div class="receipt__row"><span>' + r[0] + '</span><b>' + (r[1] || '—') + '</b></div>').join('');
+      ]);
       if (el.receiptNotice) el.receiptNotice.innerHTML = '<b>결제 승인 완료</b> — 이용 안내가 이메일로 발송됩니다.';
       el.modal.classList.add('is-open');
       document.body.style.overflow = 'hidden';
       window.showToast('결제가 완료되었습니다.');
+    } else if (outcome.status === 'ignored') {
+      /* 데모 모드에서 조작된 복귀 URL — 아무것도 기록하지 않음 */
+      console.warn('[checkout] 무시된 결제 복귀 요청:', outcome.message);
     } else {
       window.showToast(outcome.message || '결제가 완료되지 않았습니다.', 'error');
       if (outcome.status === 'pending' && el.pgNotice) {
-        el.pgNotice.innerHTML = '<b>승인 대기</b> — ' + (outcome.message || '') +
+        el.pgNotice.innerHTML = '<b>승인 대기</b> — ' + esc(outcome.message || '') +
           '<br>결제는 요청되었지만 최종 승인이 완료되지 않았습니다. <code>js/config.js</code> 의 ' +
           '<code>pg.tossConfirmUrl</code> 에 승인 API를 연결하세요.';
       }

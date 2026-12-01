@@ -1,0 +1,30 @@
+# 수급레이더 CI — 빌드 없음. 정적 검사 + 브라우저 스모크 테스트만 돈다.
+# npm 을 쓰지 않는다 (HANDOFF 규칙 1). Python 표준 라이브러리 + Python Playwright.
+name: site-checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 정적 검사 (규칙 2·4·6·8·9, 링크, 스키마 동기화)
+        run: python3 tools/check_site.py
+
+      - name: Playwright 설치
+        run: |
+          pip install playwright==1.65.2
+          python -m playwright install --with-deps chromium
+
+      - name: 브라우저 스모크 테스트 (13페이지 + 결제·미리보기·XSS)
+        run: python3 tools/smoke_test.py

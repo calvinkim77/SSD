@@ -152,7 +152,7 @@
         ok: false,
         status: 'failed',
         orderId: qs.get('orderId') || '',
-        message: qs.get('message') || '결졔가 취소되었거나 실패했습니다.'
+        message: qs.get('message') || '결제가 취소되었거나 실패했습니다.'
       };
     }
 
@@ -186,7 +186,25 @@
       }
     }
 
-    return { ok: true, status: 'approved', orderId: orderId, paymentKey: paymentKey, amount: amount };
+    /* stripe: 리다이렉트 URL 파라미터는 누구나 조작할 수 있으므로 승인 근거가 될 수 없습니다.
+       최종 승인은 Stripe webhook(checkout.session.completed)을 받은 백엔드만 기록해야 합니다. */
+    if (state.provider === 'stripe') {
+      return {
+        ok: false,
+        status: 'pending',
+        orderId: orderId,
+        message: '결제가 접수되었습니다. 최종 승인 결과는 이메일로 안내됩니다.'
+      };
+    }
+
+    /* demo: 데모 결제는 리다이렉트를 쓰지 않으므로 payment=success 복귀는 수동 조작된 URL입니다.
+       아무것도 기록하지 않고 무시합니다. */
+    return {
+      ok: false,
+      status: 'ignored',
+      orderId: orderId,
+      message: '유효하지 않은 결제 복귀 요청입니다.'
+    };
   }
 
   /** 결제 기록 저장 (payments 테이블) */

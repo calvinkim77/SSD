@@ -17,10 +17,10 @@
 | 성격 | 교육(강의·전자책) + 도구(수급 스크리너·종목 분석) 판매 사이트 |
 | 페이지 수 | 13개 HTML + 인수인계용 2개(`handoff.html`, `bundle.html`) |
 | 스타일 | `css/style.css` (디자인 시스템 1개) + 페이지 전용 |
-| 스크립트 | `js/*.js` 16개, 전부 IIFE + `window.SR` 네임스페이스 |
+| 스크립트 | `js/*.js` 14개, IIFE + `window.SR` 네임스페이스 (`config`·`products`·`ebook-content` 는 데이터 파일) |
 | 외부 의존 | Chart.js 4.4.1, Font Awesome 6.4.0, Google Fonts(Sora/JetBrains Mono), Pretendard CDN |
 | 데이터 | 내장 샘플 105종목 (`js/market.js`) + Yahoo Finance 실시간 시세 (프록시 경유) |
-| 백엔드 | **없음.** 결제/폼 저장은 상대경로 `tables/*` REST 호출에 의존 (⚠️ 현재 스키마 미정의 — 8장 참고) |
+| 백엔드 | **없음.** 결제/폼 저장은 상대경로 `tables/*` REST 호출에 의존 (스키마: `docs/tables-schema.json`, 서버 요구사항: `docs/BACKEND.md`) |
 | 인증 | **없음.** 로그인·회원·마이페이지 미구현 |
 | 법적 문구 | 모든 페이지 푸터에 투자자문 아님 / 원금손실 고지 포함 |
 
@@ -38,7 +38,7 @@
 ├─ lectures.html         무료 강의 6편 (자체 제작 유사 플레이어)
 ├─ courses.html          정규 과정 소개
 ├─ ebook.html            전자책 판매 페이지
-├─ read.html             전자책 리더 (100p 전체 렌더) ⚠️ 현재 무료 공개
+├─ read.html             전자책 리더 (무료 미리보기 1–2장, 3–8장 잠금)
 ├─ pricing.html          가격표·결제수단·환불정책·FAQ
 ├─ checkout.html         주문·결제 (noindex)
 ├─ support.html          1:1 문의 폼 + 약관 + 개인정보
@@ -153,7 +153,8 @@
 - 블록 타입: `p`(=`prose`) · `h` · `list` · `table` · `callout`(tone: key|warn|tip) · `formula`
 - 기능: 사이드 목차(장/절) · 스크롤 진행률 바 · 현재 장 표시 · 이전/다음 · 인쇄 버튼 · 모바일 드로어
 - 절 앵커 ID 규칙: `sec-{장}-{절}` (점은 `-` 로 치환) → 예 `sec-2-2-1`, 장 앵커 `ch-1`
-- ⚠️ **로그인·결제 검증 없이 전체 본문이 공개됩니다** (8장 참고)
+- 1–2장만 본문 렌더, 3–8장은 제목·요약·절 목록 + 구매 CTA (`reader.js` `PREVIEW_CHAPTERS`)
+- ⚠️ 화면 제한일 뿐 원고는 `js/ebook-content.js` 에 그대로 있음 (8장 참고)
 
 ### 4.6 `checkout.html` — 주문/결제
 - URL 파라미터 `?product=<id>` — 미지정/미존재 시 `ebook-full`
@@ -320,7 +321,8 @@ window.SR_CONFIG = {
 
 > 아래는 코드를 읽어 확인한 **사실**입니다. 추측 아님.
 
-1. **⚠️ 테이블 스키마가 하나도 없습니다.**
+1. **⚠️ 테이블 스키마 — 정의 완료, 서버 미구현.** `docs/tables-schema.json` 에 4종 정의(코드와 동기화는 `tools/check_site.py` 가 검사). 호스팅이 정해지면 `docs/BACKEND.md` 기준으로 구현.
+   (이전 기록) 테이블 스키마가 하나도 없었습니다.
    프로젝트에 `.tables/schema.json` 이 존재하지 않습니다. 그런데 코드는 4개 테이블에 POST/PATCH 합니다:
    - `tables/subscribers` (구독 폼, `site.js`)
    - `tables/inquiries` (문의 폼, `site.js`)
@@ -328,7 +330,8 @@ window.SR_CONFIG = {
    - `tables/payments` (결제 기록, `pg.js`)
    → **스키마를 먼저 정의하지 않으면 4개 폼 모두 실패 토스트가 뜹니다.** 각 fetch 본문의 필드 목록이 곧 필요한 컬럼입니다.
 
-2. **⚠️ `read.html` 전자책 전체가 무료 공개 상태입니다.**
+2. **⚠️ `read.html` — 화면상 미리보기 제한 완료(1–2장), 원고 보호는 미완.** 저장소가 public 이라 `js/ebook-content.js` 원고 전체가 GitHub 에서 보입니다. `docs/BACKEND.md` 3장 참고.
+   (이전 기록) `read.html` 전자책 전체가 무료 공개 상태였습니다.
    `reader.js` 는 `SR.ebook` 을 그대로 렌더하며 인증/결제 검증이 없습니다. `ebook.html` 의 CTA도 "무료 미리보기"로 표기되어 있으나 실제로는 100p 전체가 열립니다. `sitemap.xml` 에도 포함(priority 0.6)되어 검색 노출됩니다.
    → 유료 상품이므로 **접근 제어(로그인/Hosted Access Rules) 또는 미리보기 분량 제한**이 필요합니다.
 
@@ -368,7 +371,19 @@ window.SR_CONFIG = {
 
 ---
 
-## 10. 로컬 확인 방법
+## 10. 개발 자동화 (Claude Code · CI)
+
+| 무엇 | 어디 | 언제 |
+|---|---|---|
+| 작업 규칙 | `CLAUDE.md` | Claude Code 세션 시작 시 자동 로드 |
+| 정적 검사 | `tools/check_site.py` | Claude Code 의 Edit/Write 직후 훅(`.claude/settings.json`) + CI |
+| 브라우저 스모크 | `tools/smoke_test.py` | CI (`.github/workflows/ci.yml`), 로컬 수동 |
+
+정적 검사 항목: IIFE/전역 누수, literal `</script>`, 스크립트 로딩 순서, 푸터 투자 고지, 수급 실데이터 오표기, 로컬 링크·전자책 앵커, 테이블 스키마 ↔ fetch body 동기화, genspark 잔재.
+스모크 항목: 13페이지 JS 오류/404, 오프라인 샘플 폴백, 전자책 미리보기 제한, 결제 위조 URL 차단, 영수증 XSS.
+npm 은 쓰지 않는다 (Python 표준 라이브러리 + Python Playwright).
+
+## 11. 로컬 확인 방법
 
 정적 사이트이므로 어떤 정적 서버든 됩니다.
 

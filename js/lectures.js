@@ -245,7 +245,7 @@
       ],
       res: [
         { icon: 'fa-chart-line', title: '종목 차트에서 거래량 확인', meta: 'stock.html', href: 'stock.html?code=042700' },
-        { icon: 'fa-book-open', title: '3장 거래량 분석 (p.25–44)', meta: 'read.html', href: 'read.html#sec-3-1-1' },
+        { icon: 'fa-book-open', title: '3장 거래량 분석 (p.25–44)', meta: 'read.html', href: 'read.html#sec-3-3-1' },
         { icon: 'fa-forward-step', title: '3편 세력의 장기 매집', meta: '10:07', href: '#ep-3' },
         { icon: 'fa-backward-step', title: '1편 매집봉 5조건', meta: '10:12', href: '#ep-1' }
       ]
@@ -364,7 +364,7 @@
       ],
       res: [
         { icon: 'fa-list-check', title: '연속 순매수 종목 스크리닝', meta: 'radar.html', href: 'radar.html' },
-        { icon: 'fa-book-open', title: '4장 장기 매집 추적 (p.45–58)', meta: 'read.html', href: 'read.html#sec-4-1-1' },
+        { icon: 'fa-book-open', title: '4장 장기 매집 추적 (p.45–58)', meta: 'read.html', href: 'read.html#sec-4-4-1' },
         { icon: 'fa-chart-area', title: '수급 흐름 표 확인', meta: 'stock.html', href: 'stock.html?code=240810' },
         { icon: 'fa-forward-step', title: '4편 소부장 실전 사례', meta: '10:12', href: '#ep-4' }
       ]
@@ -496,7 +496,7 @@
       res: [
         { icon: 'fa-satellite-dish', title: '레이더에서 업종 필터', meta: 'radar.html', href: 'radar.html' },
         { icon: 'fa-chart-simple', title: 'A사 유형 종목 차트', meta: 'stock.html', href: 'stock.html?code=042700' },
-        { icon: 'fa-book-open', title: '5장 사례 A·B (p.59–66)', meta: 'read.html', href: 'read.html#sec-5-2-1' },
+        { icon: 'fa-book-open', title: '5장 사례 A·B (p.59–66)', meta: 'read.html', href: 'read.html#sec-5-5-2' },
         { icon: 'fa-forward-step', title: '5편 우상향 종목 선별', meta: '10:16', href: '#ep-5' }
       ]
     },
@@ -619,7 +619,7 @@
       res: [
         { icon: 'fa-satellite-dish', title: '추세 필터 적용해 보기', meta: 'radar.html', href: 'radar.html?sort=score' },
         { icon: 'fa-chart-line', title: '이평선·지표 확인', meta: 'stock.html', href: 'stock.html?code=298040' },
-        { icon: 'fa-book-open', title: '5장 우상향 선별 (p.67–76)', meta: 'read.html', href: 'read.html#sec-5-1-1' },
+        { icon: 'fa-book-open', title: '5장 우상향 선별 (p.67–76)', meta: 'read.html', href: 'read.html#sec-5-5-1' },
         { icon: 'fa-forward-step', title: '6편 밸류에이션·기술적 분석', meta: '10:10', href: '#ep-6' }
       ]
     },
@@ -749,7 +749,7 @@
         ] }
       ],
       res: [
-        { icon: 'fa-book-open', title: '전자책 100p 전체 읽기', meta: 'read.html', href: 'read.html' },
+        { icon: 'fa-book-open', title: '전자책 무료 미리보기 (1–2장)', meta: 'read.html', href: 'read.html' },
         { icon: 'fa-satellite-dish', title: '레이더에서 실습', meta: 'radar.html', href: 'radar.html' },
         { icon: 'fa-chart-simple', title: '지표 대시보드', meta: 'stock.html', href: 'stock.html?code=000660' },
         { icon: 'fa-arrow-rotate-left', title: '1편부터 다시 보기', meta: '10:12', href: '#ep-1' }

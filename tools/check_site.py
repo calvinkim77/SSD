@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""수급레이더 정적 검사 — HANDOFF.md 절대 규칙을 기계적으로 확인한다.
+
+사용:  python3 tools/check_site.py          # 전체 결과 출력
+       python3 tools/check_site.py --quiet  # 실패만 출력 (Claude Code 훅용)
+종료 코드: 0 = 통과, 1 = 실패 (CI), --hook 일 때 실패는 2 (Claude Code 가 stderr 를 읽음)
+
+외부 패키지 없이 표준 라이브러리만 쓴다 (규칙 1: 빌드 도구·npm 금지).
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+QUIET = '--quiet' in sys.argv or '--hook' in sys.argv
+HOOK = '--hook' in sys.argv
+
+failures = []
+passes = []
+
+
+def fail(rule, msg):
+    failures.append(f'[{rule}] {msg}')
+
+
+def ok(rule, msg):
+    passes.append(f'[{rule}] {msg}')
+
+
+def read(p):
+    return p.read_text(encoding='utf-8')
+
+
+HTML = sorted(ROOT.glob('*.html'))
+JS = sorted((ROOT / 'js').glob('*.js'))
+CSS = sorted((ROOT / 'css').glob('*.css'))
+
+# ---------------------------------------------------------------------------
+# 규칙 6: 스크립트 로딩 순서 = 의존성. 의도적으로 바꿀 때만 이 표를 같이 고친다.
+# ---------------------------------------------------------------------------
+SCRIPT_ORDER = {
+    'ai-semis.html': ['config', 'products', 'market', 'live', 'site'],
+    'business.html': ['config', 'products', 'site'],
+    'checkout.html': ['config', 'products', 'pg', 'site', 'checkout'],
+    'courses.html': ['products', 'site'],
+    'ebook.html': ['products', 'site'],
+    'index.html': ['config', 'products', 'market', 'live', 'site', 'home'],
+    'lectures.html': ['products', 'site', 'lectures'],
+    'patterns.html': ['config', 'products', 'market', 'live', 'site'],
+    'pricing.html': ['products', 'site'],
+    'radar.html': ['config', 'products', 'market', 'live', 'supply-api', 'site', 'radar'],
+    'read.html': ['ebook-content', 'site', 'reader'],
+    'stock.html': ['config', 'products', 'market', 'supply-api', 'live', 'site', 'stock'],
+    'support.html': ['products', 'site'],
+}
+
+# 규칙 2 예외: IIFE 가 아닌 기존 파일 (데이터/설정 파일). 새 파일은 여기에 넣지 말 것.
+NON_IIFE_LEGACY = {'config.js', 'products.js', 'ebook-content.js'}
+
+# 규칙 8: 샘플 수급값을 실데이터처럼 부르는 표현
+FORBIDDEN_CLAIMS = [
+    '실시간 수급', '실시간 외국인', '실시간 기관', '실시간 순매수',
+    '실제 수급 데이터', 'KRX 실시간',
+]
+
+
+def check_external_leftovers():
+    for p in HTML + JS + CSS:
+        if 'genspark.ai' in read(p):
+            fail('cleanup', f'{p.name}: genspark.ai 스크립트/참조가 남아 있음')
+    ok('cleanup', 'genspark 잔재 없음' if not any('genspark' in f for f in failures) else '')
+
+
+def check_iife():
+    for p in JS:
+        if p.name in NON_IIFE_LEGACY:
+            continue
+        s = read(p)
+        if not re.search(r"^\(function\s*\(\)\s*\{\s*\n\s*'use strict';", s, re.M):
+            fail('rule2', f'js/{p.name}: (function () {{ \'use strict\'; ... }})(); IIFE 로 시작하지 않음')
+        if not re.search(r'\}\)\(\);\s*$', s):
+            fail('rule2', f'js/{p.name}: IIFE 가 }})(); 로 끝나지 않음')
+        # 최상위 전역 선언 (IIFE 밖의 var/let/const/function)
+        depth = 0
+        for line in s.splitlines():
+            stripped = line.strip()
+            if depth == 0 and re.match(r'(var|let|const|function)\s', stripped):
+                fail('rule2', f'js/{p.name}: IIFE 밖 전역 선언 → {stripped[:60]}')
+            depth += line.count('{') - line.count('}')
+    ok('rule2', 'JS IIFE 패턴 확인')
+
+
+def check_script_tag_literal():
+    for p in JS:
+        if re.search(r'</script', read(p), re.I):
+            fail('rule4', f'js/{p.name}: 문자열 안에 literal </script> 가 있음')
+    for p in HTML:
+        s = read(p)
+        for m in re.finditer(r'<script(?![^>]*\bsrc=)[^>]*>(.*?)</script>', s, re.S | re.I):
+            if re.search(r'<script', m.group(1), re.I):
+                fail('rule4', f'{p.name}: 인라인 스크립트 안에 <script 문자열이 있음')
+    ok('rule4', 'literal </script> 없음')
+
+
+def check_script_order():
+    for p in HTML:
+        got = re.findall(r'<script[^>]+src="js/([a-z0-9-]+)\.js"', read(p))
+        want = SCRIPT_ORDER.get(p.name)
+        if want is None:
+            fail('rule6', f'{p.name}: SCRIPT_ORDER 표에 없는 새 페이지 — tools/check_site.py 에 순서를 등록할 것')
+        elif got != want:
+            fail('rule6', f'{p.name}: 스크립트 순서 변경됨\n      기대: {want}\n      실제: {got}')
+    ok('rule6', '스크립트 로딩 순서 일치')
+
+
+def check_disclaimer():
+    for p in HTML:
+        s = read(p)
+        footer = re.search(r'<footer.*?</footer>', s, re.S)
+        if footer:
+            f = footer.group(0)
+            if 'class="disclaimer"' not in f or '투자자문' not in f:
+                fail('rule9', f'{p.name}: 푸터에 투자 위험 고지(.disclaimer, "투자자문") 가 없음')
+        elif 'reader-cover__warn' not in s:
+            fail('rule9', f'{p.name}: 푸터도 표지 경고도 없음')
+    ok('rule9', '투자 위험 고지 존재')
+
+
+def check_honesty():
+    for p in HTML + JS:
+        s = read(p)
+        for phrase in FORBIDDEN_CLAIMS:
+            if phrase in s:
+                fail('rule8', f'{p.name}: "{phrase}" — 수급값은 샘플이다. 실데이터처럼 표기 금지')
+    ok('rule8', '수급 실데이터 오표기 없음')
+
+
+def check_local_links():
+    for p in HTML:
+        s = read(p)
+        for ref in re.findall(r'(?:href|src)="([^"#?:]+)(?:[?#][^"]*)?"', s):
+            if ref.startswith(('http', '//', 'mailto', 'tel', 'javascript', 'data')):
+                continue
+            if not (ROOT / ref).exists():
+                fail('links', f'{p.name}: 없는 파일 참조 → {ref}')
+    for p in JS:
+        for ref in re.findall(r"""['"]((?:[a-z0-9-]+)\.html)(?:[?#][^'"]*)?['"]""", read(p)):
+            if not (ROOT / ref).exists():
+                fail('links', f'js/{p.name}: 없는 페이지 참조 → {ref}')
+    # 전자책 딥링크: reader.js 의 secId 규칙 = 'sec-{장}-{절번호의 . 을 - 로}'  (예: 3.1절 → sec-3-3-1)
+    book = read(ROOT / 'js' / 'ebook-content.js')
+    anchors = set()
+    for sec_no in re.findall(r"no:\s*'(\d+)\.(\d+)'", book):
+        anchors.add(f'sec-{sec_no[0]}-{sec_no[0]}-{sec_no[1]}')
+    anchors |= {f'ch-{n}' for n in re.findall(r'^\s{6}no:\s*(\d+),', book, re.M)}
+    for p in HTML + JS:
+        for a in re.findall(r'read\.html#([a-z0-9-]+)', read(p)):
+            if a not in anchors:
+                fail('links', f'{p.name}: read.html#{a} — 전자책에 없는 앵커')
+    ok('links', '로컬 링크 정상')
+
+
+def check_schema():
+    schema_path = ROOT / 'docs' / 'tables-schema.json'
+    if not schema_path.exists():
+        fail('schema', 'docs/tables-schema.json 이 없음')
+        return
+    schema = json.loads(read(schema_path))
+    sources = {
+        'subscribers': ['js/site.js'],
+        'inquiries': ['js/site.js'],
+        'orders': ['js/checkout.js'],
+        'payments': ['js/pg.js', 'js/checkout.js'],
+    }
+    for table, spec in schema['tables'].items():
+        code = ''.join(read(ROOT / f) for f in sources.get(table, []))
+        if f"tables/{table}" not in code:
+            fail('schema', f'{table}: 코드에서 tables/{table} 호출을 찾지 못함')
+        for field in spec['fields']:
+            if not re.search(r'\b' + re.escape(field) + r'\s*:', code):
+                fail('schema', f'{table}.{field}: 스키마엔 있으나 fetch body 에 없음 (스키마 또는 코드 동기화 필요)')
+    ok('schema', '테이블 스키마 ↔ fetch body 동기화')
+
+
+def main():
+    for fn in (check_external_leftovers, check_iife, check_script_tag_literal, check_script_order,
+               check_disclaimer, check_honesty, check_local_links, check_schema):
+        fn()
+    if failures:
+        out = sys.stderr if HOOK else sys.stdout
+        print(f'✗ 정적 검사 실패 {len(failures)}건 (tools/check_site.py)', file=out)
+        for f in failures:
+            print('  ' + f, file=out)
+        sys.exit(2 if HOOK else 1)
+    if not QUIET:
+        for p in passes:
+            if p.split('] ', 1)[1]:
+                print('✓ ' + p)
+        print(f'✓ 정적 검사 통과 — HTML {len(HTML)} · JS {len(JS)} · CSS {len(CSS)}')
+
+
+if __name__ == '__main__':
+    main()
