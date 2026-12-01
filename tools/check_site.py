@@ -184,9 +184,37 @@ def check_schema():
     ok('schema', '테이블 스키마 ↔ fetch body 동기화')
 
 
+# 가격은 js/products.js 와 아래 페이지의 정적 문구에 이중 관리된다 (README 5.2).
+PRICE_PAGES = ['index.html', 'pricing.html', 'ebook.html', 'courses.html']
+# products.js 에 없는 금액이지만 의도된 문구 (금액: 이유)
+PRICE_EXTRA = {14000: 'ebook.html 세트 할인액 — checkout.js 에 세트 할인 로직이 없음 (운영자 확인 필요)'}
+
+
+def check_prices():
+    src = read(ROOT / 'js' / 'products.js')
+    products = {}
+    for m in re.finditer(r"id:\s*'([a-z0-9-]+)'.*?price:\s*(\d+),\s*listPrice:\s*(\d+)", src, re.S):
+        products[m.group(1)] = (int(m.group(2)), int(m.group(3)))
+    if len(products) < 7:
+        fail('price', f'js/products.js 에서 상품 가격을 {len(products)}개만 읽음 — 형식이 바뀌었으면 check_prices 를 고칠 것')
+        return
+    known = {v for pair in products.values() for v in pair} | set(PRICE_EXTRA)
+    to_int = lambda s: int(s.replace(',', ''))
+    for name in PRICE_PAGES:
+        s = read(ROOT / name)
+        for amt in re.findall(r'₩([\d,]+)', s):
+            if to_int(amt) not in known:
+                fail('price', f'{name}: ₩{amt} 가 js/products.js 의 어떤 가격과도 맞지 않음')
+        # 구매 버튼: checkout.html?product=X ... ₩금액 → X 의 판매가와 같아야 함
+        for pid, amt in re.findall(r'checkout\.html\?product=([a-z0-9-]+)"[^>]*>[^<]*₩([\d,]+)', s):
+            if pid in products and to_int(amt) != products[pid][0]:
+                fail('price', f'{name}: {pid} 구매 버튼 ₩{amt} ≠ products.js 판매가 ₩{products[pid][0]:,}')
+    ok('price', '정적 가격 문구 ↔ products.js 일치')
+
+
 def main():
     for fn in (check_external_leftovers, check_iife, check_script_tag_literal, check_script_order,
-               check_disclaimer, check_honesty, check_local_links, check_schema):
+               check_disclaimer, check_honesty, check_local_links, check_schema, check_prices):
         fn()
     if failures:
         out = sys.stderr if HOOK else sys.stdout

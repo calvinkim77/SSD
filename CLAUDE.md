@@ -34,3 +34,4 @@ python3 -m http.server 8000          # 수동 확인 → http://localhost:8000/i
   (`js/reader.js` 의 `PREVIEW_CHAPTERS`). 원고 자체는 `js/ebook-content.js` 에 그대로 있어 화면 제한일 뿐이다.
 - 결제: `js/pg.js` 의 `handleReturn()` 은 토스 confirm 백엔드 성공 시에만 승인 처리한다. URL 파라미터만으로 승인하지 말 것.
 - 가격은 `js/products.js` 와 index/pricing/ebook/courses.html 정적 문구에 이중 관리된다.
+  가격을 바꾸면 두 곳을 같이 고친다 — 어긋나면 `check_site.py` 의 `check_prices` 가 실패한다.
