@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /checkout.html
+
+Sitemap: https://1ca890ad-4ed4-4ca3-b0ec-609bd1251dd3.vip.gensparksite.com/sitemap.xml
