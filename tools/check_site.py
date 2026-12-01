@@ -181,7 +181,20 @@ def check_schema():
         for field in spec['fields']:
             if not re.search(r'\b' + re.escape(field) + r'\s*:', code):
                 fail('schema', f'{table}.{field}: 스키마엔 있으나 fetch body 에 없음 (스키마 또는 코드 동기화 필요)')
-    ok('schema', '테이블 스키마 ↔ fetch body 동기화')
+    # D1 마이그레이션 SQL 컬럼 = 스키마 필드 + id/created
+    sql_path = ROOT / 'migrations' / '0001_init.sql'
+    if sql_path.exists():
+        sql = read(sql_path)
+        for table, spec in schema['tables'].items():
+            m = re.search(r'CREATE TABLE IF NOT EXISTS ' + table + r'\s*\((.*?)\n\);', sql, re.S)
+            if not m:
+                fail('schema', f'migrations/0001_init.sql 에 {table} 테이블이 없음')
+                continue
+            cols = set(re.findall(r'^\s*([a-z_]+)\s+(?:TEXT|INTEGER)', m.group(1), re.M))
+            want = set(spec['fields']) | {'id', 'created'}
+            if cols != want:
+                fail('schema', f'{table}: SQL 컬럼 ≠ 스키마 — 누락 {sorted(want - cols)}, 초과 {sorted(cols - want)}')
+    ok('schema', '테이블 스키마 ↔ fetch body ↔ D1 SQL 동기화')
 
 
 # 가격은 js/products.js 와 아래 페이지의 정적 문구에 이중 관리된다 (README 5.2).
@@ -209,12 +222,55 @@ def check_prices():
         for pid, amt in re.findall(r'checkout\.html\?product=([a-z0-9-]+)"[^>]*>[^<]*₩([\d,]+)', s):
             if pid in products and to_int(amt) != products[pid][0]:
                 fail('price', f'{name}: {pid} 구매 버튼 ₩{amt} ≠ products.js 판매가 ₩{products[pid][0]:,}')
-    ok('price', '정적 가격 문구 ↔ products.js 일치')
+    # 서버 가격표 (functions/tables/[[path]].js CATALOG) — 결제 금액 검증에 쓰인다
+    fn = ROOT / 'functions' / 'tables' / '[[path]].js'
+    if fn.exists():
+        server = {m.group(1): int(m.group(2)) for m in
+                  re.finditer(r"'([a-z0-9-]+)':\s*\{\s*price:\s*(\d+)", read(fn))}
+        if set(server) != set(products):
+            fail('price', f'functions CATALOG 상품 목록 ≠ products.js: {sorted(set(server) ^ set(products))}')
+        for pid, price in server.items():
+            if pid in products and products[pid][0] != price:
+                fail('price', f'functions CATALOG {pid} ₩{price:,} ≠ products.js 판매가 ₩{products[pid][0]:,}')
+    ok('price', '정적 가격 문구·서버 가격표 ↔ products.js 일치')
+
+
+def check_domain():
+    m = re.search(r'<link rel="canonical" href="(https://[^/"]+)/?', read(ROOT / 'index.html'))
+    if not m:
+        fail('domain', 'index.html 에 canonical 이 없음')
+        return
+    origin = m.group(1)
+    for f in [*HTML, ROOT / 'sitemap.xml', ROOT / 'robots.txt']:
+        s = read(f)
+        if 'gensparksite' in s:
+            fail('domain', f'{f.name}: 옛 Genspark 도메인이 남아 있음')
+        for url in re.findall(r'(?:<loc>|Sitemap: |rel="canonical" href="|og:url" content=")(https?://[^/"<\s]+)', s):
+            if url != origin:
+                fail('domain', f'{f.name}: {url} ≠ canonical {origin} → python3 tools/set_domain.py {origin}')
+    ok('domain', f'사이트 주소 일관 ({origin})')
+
+
+def check_ebook_preview():
+    import subprocess
+    r = subprocess.run([sys.executable, str(ROOT / 'tools' / 'build_ebook_preview.py'), '--check'],
+                       capture_output=True, text=True)
+    if r.returncode != 0:
+        fail('ebook', (r.stdout or r.stderr).strip())
+    book = read(ROOT / 'js' / 'ebook-content.js')
+    m = re.search(r'const PREVIEW_CHAPTERS = (\d+);', read(ROOT / 'js' / 'reader.js'))
+    keep = int(m.group(1)) if m else 2
+    # 공개 파일에 미리보기 밖 장의 본문 블록이 있으면 안 된다
+    later = re.split(r'^      no: ' + str(keep + 1) + r',$', book, flags=re.M)
+    if len(later) > 1 and 'blocks:' in later[1]:
+        fail('ebook', f'js/ebook-content.js 에 {keep + 1}장 이후 본문(blocks)이 들어 있음 — 유료 원고 노출')
+    ok('ebook', f'공개 원고는 1–{keep}장 본문만 포함, content/ebook-full.js 와 동기화')
 
 
 def main():
     for fn in (check_external_leftovers, check_iife, check_script_tag_literal, check_script_order,
-               check_disclaimer, check_honesty, check_local_links, check_schema, check_prices):
+               check_disclaimer, check_honesty, check_local_links, check_schema, check_prices,
+               check_ebook_preview, check_domain):
         fn()
     if failures:
         out = sys.stderr if HOOK else sys.stdout

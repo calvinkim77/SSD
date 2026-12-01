@@ -1,7 +1,8 @@
 # 수급레이더 (Supply Radar) — Claude Code 작업 규칙
 
 국내·해외 주식 수급 교육 콘텐츠 판매 사이트. **순수 정적 사이트** (HTML + CSS + Vanilla JS).
-사용자와는 한국어로 대화한다. 상세 명세는 `README.md`, 인수인계 배경은 `HANDOFF.md`, 서버가 필요한 부분은 `docs/BACKEND.md`.
+사용자와는 한국어로 대화한다. 상세 명세는 `README.md`, 인수인계 배경은 `HANDOFF.md`, 서버는 `docs/BACKEND.md`, 배포는 `docs/DEPLOY.md`.
+호스팅: **Cloudflare Pages** (GitHub 연결, main push = 운영 배포). 서버 코드는 `functions/` (Pages Functions + D1).
 
 ## 절대 규칙 (HANDOFF.md 1장)
 1. 빌드 도구·번들러·TypeScript·프레임워크·npm 도입 금지. 파일 저장 = 배포 대상.
@@ -20,6 +21,7 @@
 ```bash
 python3 tools/check_site.py          # 정적 검사 — Edit/Write 때마다 훅으로 자동 실행됨
 python3 tools/smoke_test.py          # 브라우저 스모크 (pip install playwright 필요)
+node tools/test_functions.mjs        # Cloudflare Functions 테스트 (Node 22+, npm 불필요)
 python3 -m http.server 8000          # 수동 확인 → http://localhost:8000/index.html
 ```
 - 정적 검사는 `.claude/settings.json` 의 PostToolUse 훅으로 편집마다 돈다. 실패 메시지가 오면 그 자리에서 고친다.
@@ -30,8 +32,11 @@ python3 -m http.server 8000          # 수동 확인 → http://localhost:8000/i
 ## 알아둘 사실
 - 새 HTML 페이지를 만들면 `tools/check_site.py` 의 `SCRIPT_ORDER` 에 등록해야 검사가 통과한다.
 - `tables/*` 필드를 바꾸면 `docs/tables-schema.json` 도 같이 고친다 (검사가 동기화를 확인).
-- 전자책 앵커: `sec-{장}-{절번호의 . 을 -}` → 3.1절 = `sec-3-3-1`. `read.html` 은 1–2장만 본문 공개
-  (`js/reader.js` 의 `PREVIEW_CHAPTERS`). 원고 자체는 `js/ebook-content.js` 에 그대로 있어 화면 제한일 뿐이다.
-- 결제: `js/pg.js` 의 `handleReturn()` 은 토스 confirm 백엔드 성공 시에만 승인 처리한다. URL 파라미터만으로 승인하지 말 것.
+- 전자책 앵커: `sec-{장}-{절번호의 . 을 -}` → 3.1절 = `sec-3-3-1`.
+- 전자책 원고는 **`content/ebook-full.js` 만 고친다.** `js/ebook-content.js` 는 생성 파일
+  (`python3 tools/build_ebook_preview.py`) — 1–`PREVIEW_CHAPTERS`장 본문 + 나머지 목차만 담긴다.
+- `functions/` 에는 Workers 런타임 JS(ES module)만. npm 패키지 import 금지. 비공개 경로는 `_middleware.js` 에 등록.
+- 사이트 주소 변경: `python3 tools/set_domain.py https://새주소` (canonical·og:url·sitemap·robots 일괄).
+- 결제: 승인(`결제 완료`, `approved`)은 `functions/api/toss/confirm.js` 만 기록한다. 브라우저·`tables/*` 는 못 쓴다.
 - 가격은 `js/products.js` 와 index/pricing/ebook/courses.html 정적 문구에 이중 관리된다.
-  가격을 바꾸면 두 곳을 같이 고친다 — 어긋나면 `check_site.py` 의 `check_prices` 가 실패한다.
+  + 서버 가격표 `functions/tables/[[path]].js` 의 `CATALOG`. 세 곳을 같이 고친다 — 어긋나면 `check_prices` 가 실패한다.

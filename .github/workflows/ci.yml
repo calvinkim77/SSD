@@ -21,6 +21,13 @@ jobs:
       - name: 정적 검사 (규칙 2·4·6·8·9, 링크, 스키마 동기화)
         run: python3 tools/check_site.py
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Cloudflare Functions 테스트 (node:sqlite 로 D1 흉내, npm 불필요)
+        run: node tools/test_functions.mjs
+
       - name: Playwright 설치
         run: |
           pip install playwright==1.65.2

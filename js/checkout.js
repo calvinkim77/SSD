@@ -342,6 +342,7 @@
       buyer_email: email,
       buyer_phone: (fd.get('buyer_phone') || '').trim(),
       market_interest: fd.get('market_interest') || '둘 다',
+      coupon: state.coupon || '',   /* 서버가 금액을 다시 계산할 때 사용 (functions/tables) */
       memo: [
         (fd.get('memo') || '').trim(),
         state.coupon ? '쿠폰: ' + state.coupon : '',
@@ -480,21 +481,8 @@
     if (!outcome) return;
 
     if (outcome.ok) {
-      let orderRowId = '';
-      try { orderRowId = sessionStorage.getItem('sr_last_order_row') || ''; } catch (err) { /* ignore */ }
-      await SR.pg.recordPayment({
-        order_no: outcome.orderId || '',
-        payment_key: outcome.paymentKey || '',
-        status: 'approved',
-        amount: outcome.amount || 0,
-        currency: 'KRW',
-        method: '',
-        payment_region: 'KR',
-        order_name: '',
-        failure_message: '',
-        approved_at: new Date().toISOString()
-      });
-      if (orderRowId) SR.pg.updateOrder(orderRowId, { status: '결제 완료' });
+      /* 승인 기록과 주문 '결제 완료' 변경은 서버(functions/api/toss/confirm.js)가 이미 마쳤다.
+         브라우저는 결과만 보여준다. */
 
       if (el.receiptTitle) el.receiptTitle.textContent = '결제가 완료되었습니다';
       el.receiptBody.innerHTML = receiptRows([

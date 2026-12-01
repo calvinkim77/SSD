@@ -30,7 +30,7 @@ window.SR_CONFIG = {
   pg: {
     provider: 'demo',
     tossClientKey: '',                  // test_ck_... / live_ck_...
-    tossConfirmUrl: '',                 // POST { paymentKey, orderId, amount } → 백엔드
+    tossConfirmUrl: '/api/toss/confirm', // Cloudflare Function (functions/api/toss/confirm.js)
     stripePublishableKey: '',
     stripeCheckoutUrl: '',              // POST { ... } → { url } 반환하는 백엔드
     successUrl: 'checkout.html?payment=success',
@@ -53,7 +53,7 @@ window.SR_CONFIG = {
        {url} 자리에 인코딩된 Yahoo URL 이 들어갑니다.
        예: 'https://sr-market-proxy.example.workers.dev/?url={url}'
        비워두면 공개 프록시(api.allorigins.win)를 사용합니다. */
-    proxyUrl: ''
+    proxyUrl: '/api/yahoo?url={url}'   // Cloudflare Function (functions/api/yahoo.js). 로컬 서버에선 404 → 공개 프록시로 폴백
   },
 
   /* ---------- 참고 환율 (표시용·자동 갱신됨) ---------- */

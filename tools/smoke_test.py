@@ -58,6 +58,8 @@ def new_page(browser, base, table_log=None):
                 table_log.append((r.request.method, url.split('/tables/', 1)[1]))
             body = {'id': 'row_test_1'}
             return r.fulfill(status=200, content_type='application/json', body=json.dumps(body))
+        if url.startswith(base + 'api/'):
+            return r.abort()  # Cloudflare Functions 는 tools/test_functions.mjs 가 따로 검사. 여기선 장애 → 폴백 경로
         if url.startswith(base):
             return r.continue_()
         return r.abort()

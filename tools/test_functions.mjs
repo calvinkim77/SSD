@@ -1,0 +1,218 @@
+#!/usr/bin/env node
+/* ============================================================
+   Cloudflare Pages Functions 테스트 — npm 없이 Node 22+ 만으로 실행
+       node tools/test_functions.mjs
+   - D1 은 Node 내장 SQLite(node:sqlite)로 흉내 낸다 (migrations/0001_init.sql 그대로 적용).
+   - 토스·Yahoo 외부 호출은 globalThis.fetch 를 바꿔 가짜 응답을 준다.
+   ============================================================ */
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const load = (rel) => import(pathToFileURL(path.join(ROOT, rel)).href);
+
+const tables = await load('functions/tables/[[path]].js');
+const confirm = await load('functions/api/toss/confirm.js');
+const yahoo = await load('functions/api/yahoo.js');
+const middleware = await load('functions/_middleware.js');
+
+/* ---------- D1 흉내 ---------- */
+function makeD1() {
+  const db = new DatabaseSync(':memory:');
+  db.exec(readFileSync(path.join(ROOT, 'migrations/0001_init.sql'), 'utf8'));
+  return {
+    raw: db,
+    prepare(sql) {
+      let args = [];
+      const stmt = {
+        bind(...a) { args = a; return stmt; },
+        async run() { const r = db.prepare(sql).run(...args); return { meta: { changes: Number(r.changes) } }; },
+        async first() { return db.prepare(sql).get(...args) || null; }
+      };
+      return stmt;
+    }
+  };
+}
+
+/* ---------- 실행 도우미 ---------- */
+let failures = 0;
+function check(cond, msg) {
+  console.log((cond ? '  ✓ ' : '  ✗ ') + msg);
+  if (!cond) failures++;
+}
+function req(method, url, body) {
+  return new Request('https://supply-radar.pages.dev' + url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : (typeof body === 'string' ? body : JSON.stringify(body))
+  });
+}
+async function call(mod, method, url, body, env, params) {
+  const handler = mod['onRequest' + method[0] + method.slice(1).toLowerCase()] || mod.onRequest;
+  const res = await handler({ request: req(method, url, body), env: env || {}, params: params || {}, next: async () => new Response('page') });
+  let data = null;
+  const text = await res.text();
+  try { data = JSON.parse(text); } catch (err) { data = text; }
+  return { status: res.status, data, headers: res.headers };
+}
+const T = (method, sub, body, env) =>
+  call(tables, method, '/tables/' + sub, body, env, { path: sub.split('/') });
+
+const order = (over) => Object.assign({
+  order_no: 'SR-20261201-TEST', product_id: 'course-master', product_name: '마스터 클래스',
+  product_type: 'course', amount: 590000, currency: 'KRW', payment_region: 'KR', payment_method: '카드',
+  buyer_name: '홍길동', buyer_email: 'buyer@example.com', buyer_phone: '', market_interest: '둘 다',
+  memo: '', status: '접수', agree_terms: true, agree_privacy: true, agree_refund: true,
+  created: '1999-01-01T00:00:00Z', coupon: ''
+}, over);
+
+/* ---------- tables/* ---------- */
+console.log('■ tables/* (폼·주문 저장)');
+{
+  const DB = makeD1();
+  const env = { DB };
+  let r = await T('POST', 'subscribers', { email: 'a@example.com', market: '국내', agree: true });
+  check(r.status === 503, 'DB 미연결 시 503');
+
+  r = await T('POST', 'subscribers', { email: 'a@example.com', market: '국내', agree: true, evil: 'x' }, env);
+  check(r.status === 201 && r.data.id, '구독 저장 201 + id');
+  r = await T('POST', 'subscribers', { email: 'a@example.com' }, env);
+  check(r.status === 201, '중복 구독은 조용히 무시 (이메일 존재 여부 노출 안 함)');
+  check(DB.raw.prepare('SELECT COUNT(*) n FROM subscribers').get().n === 1, '구독 1건만 저장');
+  r = await T('POST', 'subscribers', { email: 'not-an-email' }, env);
+  check(r.status === 400, '잘못된 이메일 400');
+  r = await T('POST', 'subscribers', '{bad json', env);
+  check(r.status === 400, '깨진 JSON 400');
+  r = await T('GET', 'subscribers', undefined, env);
+  check(r.status === 405, 'GET 목록 조회 차단 405 (개인정보)');
+  r = await T('POST', 'secrets', { a: 1 }, env);
+  check(r.status === 404, '없는 테이블 404');
+
+  r = await T('POST', 'inquiries', { name: '홍길동', email: 'q@example.com', message: '문의합니다', status: '처리완료' }, env);
+  check(r.status === 201, '문의 저장 201');
+  check(DB.raw.prepare('SELECT status FROM inquiries').get().status === '접수', '문의 상태는 서버가 접수로 고정');
+
+  r = await T('POST', 'orders', order(), env);
+  check(r.status === 201, '정상 주문 201');
+  const orderId = r.data.id;
+  const row = DB.raw.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+  check(row.created !== '1999-01-01T00:00:00Z', 'created 는 서버 시각으로 덮어씀');
+  r = await T('POST', 'orders', order(), env);
+  check(r.status === 409, '같은 주문번호 409');
+  r = await T('POST', 'orders', order({ order_no: 'SR-2', amount: 1000 }), env);
+  check(r.status === 400, '금액 조작(₩1,000) 거부 400');
+  r = await T('POST', 'orders', order({ order_no: 'SR-3', amount: 531000, coupon: 'radar10' }), env);
+  check(r.status === 201, '쿠폰 RADAR10 적용 금액 허용');
+  r = await T('POST', 'orders', order({ order_no: 'SR-4', amount: 531000, coupon: 'FAKE' }), env);
+  check(r.status === 400, '가짜 쿠폰 할인 거부');
+  r = await T('POST', 'orders', order({ order_no: 'SR-5', product_id: 'free-stuff' }), env);
+  check(r.status === 400, '없는 상품 거부');
+  r = await T('POST', 'orders', order({ order_no: 'SR-6', agree_refund: false }), env);
+  check(r.status === 400, '필수 약관 미동의 거부');
+  r = await T('POST', 'orders', order({ order_no: 'SR-7', status: '결제 완료' }), env);
+  check(r.status === 201 && DB.raw.prepare("SELECT status FROM orders WHERE order_no='SR-7'").get().status === '접수',
+    '주문 생성 시 결제 완료 상태 주입 불가 (접수로 저장)');
+  r = await T('POST', 'orders', order({ order_no: 'SR-8', currency: 'USD', amount: 426 }), env);
+  check(r.status === 201, 'USD 주문 (환율 범위 내) 허용');
+
+  r = await T('PATCH', 'orders/' + orderId, { status: '결제 대기(샌드박스)' }, env);
+  check(r.status === 200, 'PATCH 샌드박스 상태 허용');
+  r = await T('PATCH', 'orders/' + orderId, { status: '결제 완료' }, env);
+  check(r.status === 403, 'PATCH 결제 완료 거부 403');
+  r = await T('PATCH', 'orders/' + orderId, { status: '결제 실패', amount: 1 }, env);
+  check(r.status === 400, 'PATCH 다른 필드 동시 변경 거부');
+  r = await T('PATCH', 'orders/nope', { status: '결제 실패' }, env);
+  check(r.status === 404, 'PATCH 없는 주문 404');
+
+  r = await T('POST', 'payments', { order_no: 'SR-20261201-TEST', status: 'approved', amount: 590000 }, env);
+  check(r.status === 403, '브라우저의 approved 결제 기록 거부 403');
+  r = await T('POST', 'payments', { order_no: 'SR-20261201-TEST', status: 'sandbox', amount: 590000, approved_at: 'x' }, env);
+  check(r.status === 201, 'sandbox 결제 기록 허용');
+  check(DB.raw.prepare("SELECT approved_at FROM payments").get().approved_at === '', 'approved_at 은 비움');
+}
+
+/* ---------- /api/toss/confirm ---------- */
+console.log('■ /api/toss/confirm (결제 승인)');
+{
+  const DB = makeD1();
+  const env = { DB, TOSS_SECRET_KEY: 'test_sk_dummy' };
+  await T('POST', 'orders', order(), env);
+  const C = (body, e) => call(confirm, 'POST', '/api/toss/confirm', body, e || env);
+  let tossCalls = [];
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    tossCalls.push({ url: String(url), init });
+    const body = JSON.parse(init.body);
+    if (body.paymentKey === 'pk_fail') {
+      return new Response(JSON.stringify({ code: 'REJECT_CARD_PAYMENT', message: '한도 초과' }), { status: 400 });
+    }
+    return new Response(JSON.stringify({ status: 'DONE', method: '카드', approvedAt: '2026-12-01T10:00:00+09:00' }), { status: 200 });
+  };
+
+  let r = await C({ paymentKey: 'pk', orderId: 'SR-20261201-TEST', amount: 590000 }, { DB });
+  check(r.status === 503, '시크릿 키 없으면 503');
+  r = await C({ paymentKey: 'pk', orderId: 'NOPE', amount: 590000 });
+  check(r.status === 404, '없는 주문 404');
+  r = await C({ paymentKey: 'pk', orderId: 'SR-20261201-TEST', amount: 100 });
+  check(r.status === 400 && tossCalls.length === 0, '금액 불일치는 토스 호출 전에 거부');
+  r = await C({ paymentKey: 'pk', orderId: 'SR-20261201-TEST', amount: 590000 });
+  check(r.status === 200 && r.data.ok, '정상 승인 200');
+  const auth = tossCalls[0] && tossCalls[0].init.headers.Authorization;
+  check(auth === 'Basic ' + Buffer.from('test_sk_dummy:').toString('base64'), '토스에 시크릿 키 Basic 인증');
+  check(DB.raw.prepare("SELECT status FROM orders WHERE order_no='SR-20261201-TEST'").get().status === '결제 완료', '주문 결제 완료');
+  check(DB.raw.prepare("SELECT COUNT(*) n FROM payments WHERE status='approved'").get().n === 1, 'approved 결제 기록 1건');
+  r = await C({ paymentKey: 'pk', orderId: 'SR-20261201-TEST', amount: 590000 });
+  check(r.status === 200 && r.data.already && tossCalls.length === 1, '중복 승인 요청은 토스 재호출 없이 성공');
+
+  await T('POST', 'orders', order({ order_no: 'SR-FAIL' }), env);
+  r = await C({ paymentKey: 'pk_fail', orderId: 'SR-FAIL', amount: 590000 });
+  check(r.status === 400 && r.data.message === '한도 초과', '토스 거절 메시지 전달');
+  check(DB.raw.prepare("SELECT status FROM orders WHERE order_no='SR-FAIL'").get().status === '결제 실패', '거절 시 주문 결제 실패');
+
+  const paid = DB.raw.prepare("SELECT id FROM orders WHERE order_no='SR-20261201-TEST'").get().id;
+  r = await T('PATCH', 'orders/' + paid, { status: '결제 실패' }, env);
+  check(r.status === 404, '결제 완료된 주문은 브라우저가 되돌릴 수 없음');
+  globalThis.fetch = realFetch;
+}
+
+/* ---------- /api/yahoo ---------- */
+console.log('■ /api/yahoo (시세 프록시)');
+{
+  const realFetch = globalThis.fetch;
+  const seen = [];
+  globalThis.fetch = async (url) => { seen.push(String(url)); return new Response('{"ok":1}', { status: 200 }); };
+  const Y = (target) => call(yahoo, 'GET', '/api/yahoo?url=' + encodeURIComponent(target));
+  let r = await Y('https://query1.finance.yahoo.com/v8/finance/spark?symbols=005930.KS&range=1d&interval=1d');
+  check(r.status === 200 && r.data.ok === 1, 'Yahoo spark 허용');
+  r = await Y('https://query2.finance.yahoo.com/v8/finance/chart/NVDA?range=6mo');
+  check(r.status === 200, 'Yahoo chart 허용');
+  for (const bad of ['https://evil.example.com/v8/finance/spark', 'http://query1.finance.yahoo.com/v8/finance/spark',
+    'https://query1.finance.yahoo.com/v1/user/secret', 'https://query1.finance.yahoo.com.evil.com/v8/finance/spark', 'not a url']) {
+    r = await Y(bad);
+    check(r.status === 400, '차단: ' + bad);
+  }
+  check(seen.length === 2, '차단된 요청은 외부로 나가지 않음');
+  globalThis.fetch = realFetch;
+}
+
+/* ---------- 미들웨어 ---------- */
+console.log('■ _middleware (비공개 경로 차단)');
+{
+  const M = (p) => call(middleware, 'GET', p);
+  for (const p of ['/content/ebook-full.js', '/docs/BACKEND.md', '/tools/check_site.py', '/migrations/0001_init.sql',
+    '/CLAUDE.md', '/.github/workflows/ci.yml', '/%63ontent/ebook-full.js', '//content/ebook-full.js', '/functions/api/yahoo.js']) {
+    const r = await M(p);
+    check(r.status === 404, '차단: ' + p);
+  }
+  for (const p of ['/', '/index.html', '/js/ebook-content.js', '/css/style.css', '/contents.html']) {
+    const r = await M(p);
+    check(r.status === 200 && r.data === 'page', '통과: ' + p);
+  }
+  const r = await M('/index.html');
+  check(r.headers.get('X-Content-Type-Options') === 'nosniff', '보안 헤더 추가');
+}
+
+console.log(failures ? `\n✗ Functions 테스트 실패 ${failures}건` : '\n✓ Functions 테스트 통과');
+process.exit(failures ? 1 : 0);

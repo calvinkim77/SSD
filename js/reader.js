@@ -42,8 +42,9 @@
 
   /* 무료 미리보기 범위: 1장 ~ PREVIEW_CHAPTERS 장까지만 본문을 렌더합니다.
      나머지 장은 제목·요약·절 목록만 보여주고 구매 안내로 연결합니다.
-     ※ 화면 제한일 뿐입니다. 원고(js/ebook-content.js)가 배포물에 포함되는 한
-       완전한 보호가 아니며, 실제 보호는 본문을 서버(인증 후 전달)로 옮겨야 합니다. */
+     공개 파일 js/ebook-content.js 는 tools/build_ebook_preview.py 가 이 값을 읽어
+     content/ebook-full.js 에서 생성하므로, 미리보기 밖 장의 본문은 아예 배포되지 않습니다.
+     이 값을 바꾸면 생성 스크립트를 다시 실행하세요. */
   const PREVIEW_CHAPTERS = 2;
   const BUY_URL = 'checkout.html?product=ebook-full';
   const isLocked = (ch) => Number(ch.no) > PREVIEW_CHAPTERS;

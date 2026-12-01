@@ -3,7 +3,7 @@
 > 국내·해외 주식 수급(기관/외국인/프로그램)을 읽는 법을 가르치는 **교육 콘텐츠 판매 사이트**.
 > 순수 정적 사이트 (HTML + CSS + Vanilla JS, **빌드 없음, 프레임워크 없음, npm 없음**).
 
-- **현재 공개 URL**: `https://1ca890ad-4ed4-4ca3-b0ec-609bd1251dd3.vip.gensparksite.com/`
+- **현재 공개 URL**: `https://supply-radar.pages.dev/` (Cloudflare Pages — 실제 주소는 프로젝트 생성 후 확정, `tools/set_domain.py` 로 변경)
 - **기준 데이터 일자**: `2026-11-28` (`js/market.js` 의 `AS_OF`)
 - **버전 표기**: `js/config.js` → `version: '3.0.0'`
 - **언어/톤**: 한국어 UI, 다크 파이낸스 터미널 테마
@@ -66,7 +66,7 @@
 │  ├─ radar.js           스크리너 (필터·정렬·관심종목·Chart.js 3개)
 │  ├─ stock.js           종목 상세 (캔들 커스텀 플러그인·지표·밸류에이션·동종표)
 │  ├─ lectures.js        강의 6편 데이터 + 재생 엔진 (슬라이드·자막·스크립트 동기화)
-│  ├─ ebook-content.js   전자책 100p 원고 데이터 (8장 32절)
+│  ├─ ebook-content.js   전자책 미리보기 원고 (생성 파일 — 1–2장 본문 + 3–8장 목차)
 │  ├─ reader.js          전자책 렌더러 (목차·진행률·인쇄)
 │  ├─ checkout.js        주문 폼·금액계산·쿠폰·PG 호출·주문 저장
 │  ├─ pg.js              PG 어댑터 (demo / toss / stripe)
@@ -75,7 +75,16 @@
 │
 ├─ favicon.svg
 ├─ robots.txt            (checkout.html Disallow)
-└─ sitemap.xml           (10개 URL, stock.html·checkout.html·business.html 제외)
+├─ sitemap.xml           (10개 URL, stock.html·checkout.html·business.html 제외)
+│
+├─ functions/            Cloudflare Pages Functions (서버) — docs/DEPLOY.md
+│  ├─ _middleware.js     비공개 경로 404 + 보안 헤더
+│  ├─ tables/[[path]].js 폼·주문·결제기록 저장 (D1)
+│  └─ api/               toss/confirm.js (결제 승인) · yahoo.js (시세 프록시)
+├─ migrations/           D1 스키마 SQL
+├─ content/              전자책 전체 원고 (배포 차단)
+├─ docs/                 BACKEND · DEPLOY · tables-schema.json
+└─ tools/                검사·테스트·생성 스크립트 (README 10장)
 ```
 
 **루트에 `package.json`, `node_modules`, 번들러, 서버 코드는 없습니다.** 파일을 그대로 정적 호스팅하면 동작합니다.
@@ -154,7 +163,7 @@
 - 기능: 사이드 목차(장/절) · 스크롤 진행률 바 · 현재 장 표시 · 이전/다음 · 인쇄 버튼 · 모바일 드로어
 - 절 앵커 ID 규칙: `sec-{장}-{절}` (점은 `-` 로 치환) → 예 `sec-2-2-1`, 장 앵커 `ch-1`
 - 1–2장만 본문 렌더, 3–8장은 제목·요약·절 목록 + 구매 CTA (`reader.js` `PREVIEW_CHAPTERS`)
-- ⚠️ 화면 제한일 뿐 원고는 `js/ebook-content.js` 에 그대로 있음 (8장 참고)
+- 전체 원고는 `content/ebook-full.js` (배포 차단). `js/ebook-content.js` 는 `tools/build_ebook_preview.py` 로 생성
 
 ### 4.6 `checkout.html` — 주문/결제
 - URL 파라미터 `?product=<id>` — 미지정/미존재 시 `ebook-full`
@@ -321,7 +330,7 @@ window.SR_CONFIG = {
 
 > 아래는 코드를 읽어 확인한 **사실**입니다. 추측 아님.
 
-1. **⚠️ 테이블 스키마 — 정의 완료, 서버 미구현.** `docs/tables-schema.json` 에 4종 정의(코드와 동기화는 `tools/check_site.py` 가 검사). 호스팅이 정해지면 `docs/BACKEND.md` 기준으로 구현.
+1. **✅ 테이블 스키마 — 정의·서버 구현 완료** (Cloudflare Functions + D1, `docs/DEPLOY.md`). `docs/tables-schema.json` 에 4종 정의(코드와 동기화는 `tools/check_site.py` 가 검사). 호스팅이 정해지면 `docs/BACKEND.md` 기준으로 구현.
    (이전 기록) 테이블 스키마가 하나도 없었습니다.
    프로젝트에 `.tables/schema.json` 이 존재하지 않습니다. 그런데 코드는 4개 테이블에 POST/PATCH 합니다:
    - `tables/subscribers` (구독 폼, `site.js`)
@@ -330,7 +339,7 @@ window.SR_CONFIG = {
    - `tables/payments` (결제 기록, `pg.js`)
    → **스키마를 먼저 정의하지 않으면 4개 폼 모두 실패 토스트가 뜹니다.** 각 fetch 본문의 필드 목록이 곧 필요한 컬럼입니다.
 
-2. **⚠️ `read.html` — 화면상 미리보기 제한 완료(1–2장), 원고 보호는 미완.** 저장소가 public 이라 `js/ebook-content.js` 원고 전체가 GitHub 에서 보입니다. `docs/BACKEND.md` 3장 참고.
+2. **⚠️ `read.html` — 미리보기 제한·원고 분리 완료, 저장소 공개는 미해결.** 배포 사이트에는 1–2장만 나가지만 저장소가 public 이라 `content/ebook-full.js` 가 GitHub 에서 보입니다 → private 전환 필요. `docs/BACKEND.md` 3장.
    (이전 기록) `read.html` 전자책 전체가 무료 공개 상태였습니다.
    `reader.js` 는 `SR.ebook` 을 그대로 렌더하며 인증/결제 검증이 없습니다. `ebook.html` 의 CTA도 "무료 미리보기"로 표기되어 있으나 실제로는 100p 전체가 열립니다. `sitemap.xml` 에도 포함(priority 0.6)되어 검색 노출됩니다.
    → 유료 상품이므로 **접근 제어(로그인/Hosted Access Rules) 또는 미리보기 분량 제한**이 필요합니다.
@@ -348,7 +357,7 @@ window.SR_CONFIG = {
 
 7. **가격이 이중 관리**됩니다. `products.js` + 정적 HTML 문구(index/pricing/ebook/courses) 동시 수정 필요.
 
-8. **`sitemap.xml` / `canonical` / `og:url` 에 하드코딩된 도메인**(`1ca890ad-...vip.gensparksite.com`). 도메인 이전 시 전체 치환 필요. `og:image` 는 없음(소셜 카드 미리보기 이미지 부재).
+8. **사이트 주소**: `https://supply-radar.pages.dev` 로 교체 완료. 주소가 바뀌면 `python3 tools/set_domain.py https://새주소` 한 번으로 canonical·og:url·sitemap·robots 를 일괄 변경(검사가 일치 여부 확인). `og:image` 는 아직 없음(소셜 카드 미리보기 이미지 부재).
 
 9. **`business.html`** 은 사업자등록·세무·PG 실무 안내 문서로, 사이트 내비게이션에는 `patterns.html` 하단 링크로만 연결됩니다(의도된 내부 문서 성격인지 확인 필요).
 
@@ -378,6 +387,9 @@ window.SR_CONFIG = {
 | 작업 규칙 | `CLAUDE.md` | Claude Code 세션 시작 시 자동 로드 |
 | 정적 검사 | `tools/check_site.py` | Claude Code 의 Edit/Write 직후 훅(`.claude/settings.json`) + CI |
 | 브라우저 스모크 | `tools/smoke_test.py` | CI (`.github/workflows/ci.yml`), 로컬 수동 |
+| Functions 테스트 | `tools/test_functions.mjs` | CI, 로컬 수동 (Node 22+) |
+| 전자책 미리보기 생성 | `tools/build_ebook_preview.py` | 원고 수정 후 수동 (검사가 누락 감지) |
+| 사이트 주소 변경 | `tools/set_domain.py` | 도메인 바뀔 때 |
 
 정적 검사 항목: IIFE/전역 누수, literal `</script>`, 스크립트 로딩 순서, 푸터 투자 고지, 수급 실데이터 오표기, 로컬 링크·전자책 앵커, 테이블 스키마 ↔ fetch body 동기화, 정적 가격 문구 ↔ products.js 일치, genspark 잔재.
 스모크 항목: 13페이지 JS 오류/404, 390px 모바일 가로 넘침, 오프라인 샘플 폴백, 전자책 미리보기 제한, 결제 위조 URL 차단, 영수증 XSS.
