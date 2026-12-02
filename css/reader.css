@@ -586,3 +586,8 @@
 .reader-main { min-width: 0; }
 .reader-cover__author { margin: 22px 0 0; font-size: 13.5px; color: var(--ink-soft); line-height: 1.75; }
 .reader-cover__author b { color: var(--teal); margin-right: 6px; }
+/* 데스크 노트 — 여의도 내부자 시선 (기밀 문서 느낌) */
+.reader-callout--desk { border-left-color: var(--amber); border-color: rgba(255, 176, 32, 0.3);
+  background: repeating-linear-gradient(0deg, rgba(126, 165, 208, 0.03) 0 1px, transparent 1px 26px), rgba(255, 176, 32, 0.04); }
+.reader-callout--desk .reader-callout__title { color: var(--amber); font-family: var(--font-mono); letter-spacing: 0.08em; }
+.reader-callout--desk p { color: var(--ink-soft); }

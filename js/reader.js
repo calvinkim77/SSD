@@ -52,7 +52,8 @@
   const CALL_OUT = {
     key: { icon: 'fa-key', label: 'KEY POINT' },
     warn: { icon: 'fa-triangle-exclamation', label: 'CAUTION' },
-    tip: { icon: 'fa-lightbulb', label: 'TIP' }
+    tip: { icon: 'fa-lightbulb', label: 'TIP' },
+    desk: { icon: 'fa-user-secret', label: 'DESK NOTE' }
   };
 
   /* ---------- 차트 블록 (js/candles.js) ----------
