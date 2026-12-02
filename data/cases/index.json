@@ -1,10 +1,14 @@
 {
   "note": "tools/fetch_cases.py 가 관리한다. 직접 고치지 말 것.",
   "cases": [
+    "daesung-2023",
     "ecopro-2023",
     "hanmi-2023",
     "hdhe-2023",
+    "nvda-2023",
     "samyang-2024",
-    "skhynix-2023"
+    "sec-2024",
+    "skhynix-2023",
+    "smci-2024"
   ]
 }

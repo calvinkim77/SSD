@@ -39,6 +39,11 @@ python3 -m http.server 8000          # 수동 확인 → http://localhost:8000/i
   양봉 빨강(--red)·음봉 파랑(--blue). 매집봉/분산봉 판정은 전자책 2.2절 조건 1–3(`RULE`)과 같아야 한다.
   개념도(`scenario`)는 반드시 "개념도 · 모식 데이터"로 표기. 실제 사례(`real`)는 실제 일봉만 — 수치를 지어내지 말 것.
   실제 사례 스냅샷: `python3 tools/fetch_cases.py` (네트워크가 Yahoo 에 닿는 곳에서) → `data/cases/`.
+  실제 사례 정의(`real: { id, symbol, name, from, to }`)는 원고·`js/basics.js`·`js/home.js` 에 한 줄로 쓴다(도구가 읽음).
+  Yahoo 국내 종목 거래량은 2023-02-27 이전이 부정확 — 그 이전 기간은 쓰지 않는다(도구가 거부).
+  해설 문구의 숫자는 반드시 스냅샷에서 계산해 확인한 값만 쓴다(날짜·등락률·거래량 배수).
+- 톤: 여의도 프랍 데스크 출신 저자의 "내부자 시선"으로 몰입감 있게 쓰되, 실존 기업·인물을 근거 없이
+  작전·불법으로 단정하지 않는다. 사례는 공개된 사건(수사·기소·공시)과 실제 데이터만.
 - `functions/` 에는 Workers 런타임 JS(ES module)만. npm 패키지 import 금지. 비공개 경로는 `_middleware.js` 에 등록.
 - 사이트 주소 변경: `python3 tools/set_domain.py https://새주소` (canonical·og:url·sitemap·robots 일괄).
 - 결제: 승인(`결제 완료`, `approved`)은 `functions/api/toss/confirm.js` 만 기록한다. 브라우저·`tables/*` 는 못 쓴다.

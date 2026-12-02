@@ -254,11 +254,30 @@
     opts = Object.assign({ height: 340, ma: [5, 20, 60], trend: false, showMarks: true, labels: true }, opts || {});
     const rows = analyze(candles);
     const maColors = { 5: css('--teal', '#33E5D0'), 20: css('--amber', '#FFB020'), 60: css('--violet', '#9B7BFF'), 120: css('--muted', '#8AA0B8') };
-    const maLines = {};
-    opts.ma.forEach((n) => { maLines[n] = sma(rows.map((r) => r.c), n); });
+    const closes = rows.map((r) => r.c);
+    const maCache = {};
+    const maOf = (n) => (maCache[n] = maCache[n] || sma(closes, n));
+    /** 골든/데드크로스: opts.cross = [단기, 장기] (예: [20, 60]) */
+    function crosses() {
+      if (!opts.cross) return [];
+      const a = maOf(opts.cross[0]), b = maOf(opts.cross[1]);
+      const out = [];
+      for (let i = 1; i < rows.length; i++) {
+        if (a[i - 1] == null || b[i - 1] == null || a[i] == null || b[i] == null) continue;
+        if (a[i - 1] <= b[i - 1] && a[i] > b[i]) out.push({ i: i, golden: true });
+        if (a[i - 1] >= b[i - 1] && a[i] < b[i]) out.push({ i: i, golden: false });
+      }
+      return out;
+    }
     let trend = null;
     if (opts.trend) {
-      const range = Array.isArray(opts.trend) ? opts.trend : [0, rows.length - 1];
+      let range = Array.isArray(opts.trend) ? opts.trend.slice() : [0, rows.length - 1];
+      /* 날짜로 지정한 구간 ['2024-03-08', '2024-11-29'] → 인덱스 */
+      range = range.map((v, k) => {
+        if (typeof v !== 'string') return v;
+        const i = rows.findIndex((r) => r.t >= v);
+        return i < 0 ? (k ? rows.length - 1 : 0) : i;
+      });
       const key = rows[range[1]].c >= rows[range[0]].c ? 'l' : 'h';
       trend = Object.assign(trendFit(rows, range[0], range[1], key), { from: range[0], to: range[1], key: key });
     }
@@ -332,10 +351,10 @@
         svg.appendChild(el('rect', { x: x(i) - bw / 2, y: vy(r.v), width: bw, height: Math.max(0.5, vy0 - vy(r.v)),
           fill: fill, opacity: showMarks && (r.acc || r.dist) ? 0.95 : 0.45 }));
       });
-      /* 이동평균선 */
-      Object.keys(maLines).forEach((k) => {
+      /* 이동평균선 (opts.ma 가 바뀌면 다시 그린다) */
+      (opts.ma || []).forEach((k) => {
         let d = '';
-        maLines[k].forEach((v, i) => { if (v != null) d += (d ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); });
+        maOf(k).forEach((v, i) => { if (v != null) d += (d ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); });
         if (d) svg.appendChild(el('path', { d: d, fill: 'none', stroke: maColors[k] || AX, 'stroke-width': 1.4, opacity: 0.9 }));
       });
       /* 추세선 */
@@ -365,6 +384,28 @@
           }
         });
       }
+      /* 골든 ● / 데드 ● 크로스 */
+      crosses().forEach((cx) => {
+        const v = maOf(opts.cross[0])[cx.i];
+        const col = cx.golden ? ACC : DIST;
+        svg.appendChild(el('circle', { cx: x(cx.i), cy: y(v), r: 5, fill: 'none', stroke: col, 'stroke-width': 2 }));
+        svg.appendChild(el('text', { x: x(cx.i), y: y(v) + (cx.golden ? 18 : -10), fill: col, 'font-size': 11, 'font-weight': 700,
+          'text-anchor': 'middle', class: 'cchart__note' }, cx.golden ? '골든' : '데드'));
+      });
+      /* 날짜 주석: opts.notes = [{ t:'2023-05-25', text:'…', below:false }] */
+      (opts.notes || []).forEach((nt, k) => {
+        const i = rows.findIndex((r) => r.t === nt.t);
+        if (i < 0) return;
+        const r = rows[i];
+        const below = !!nt.below;
+        const yAnchor = below ? y(r.l) + 4 : y(r.h) - 4;
+        const lift = 22 + (k % 2) * 16;
+        const yText = below ? Math.min(pad.t + ph - 4, yAnchor + lift) : Math.max(pad.t + 12, yAnchor - lift);
+        const tx = Math.min(Math.max(x(i), pad.l + 60), W - pad.r - 60);
+        svg.appendChild(el('line', { x1: x(i), x2: x(i), y1: yAnchor, y2: yText + (below ? -12 : 4), stroke: css('--ink-soft', '#C2D3E4'), 'stroke-width': 1, opacity: 0.7 }));
+        svg.appendChild(el('text', { x: tx, y: yText, fill: css('--ink', '#E9F1F9'), 'font-size': 12, 'font-weight': 600,
+          'text-anchor': 'middle', class: 'cchart__note' }, nt.text));
+      });
       /* 커서 */
       const cursor = el('line', { x1: 0, x2: 0, y1: pad.t, y2: pad.t + innerH, stroke: AX, 'stroke-width': 1, opacity: 0 });
       svg.appendChild(cursor);

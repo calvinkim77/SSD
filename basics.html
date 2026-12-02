@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>기초 강의 — 차트의 문법 | 수급레이더</title>
+<meta name="description" content="양봉과 음봉, 이동평균선, 추세선, 거래량, RSI·MACD·볼린저밴드까지. 여의도 프랍 데스크 출신 저자가 국장·미국장 실제 일봉으로 가르치는 무료 기초 강의와 연습문제.">
+<link rel="canonical" href="https://supply-radar.pages.dev/basics.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <nav class="nav" aria-label="주 메뉴">
+    <a href="index.html" class="brand" aria-label="수급레이더 홈">
+      <span class="brand__mark" aria-hidden="true">SR</span>
+      <span>
+        <span class="brand__text">수급<span>레이더</span></span>
+        <span class="brand__sub">Supply Radar</span>
+      </span>
+    </a>
+    <button class="nav-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navLinks"><i class="fas fa-bars"></i></button>
+    <div class="nav__links" id="navLinks">
+      <a href="radar.html" class="nav__link">수급 레이더</a>
+      <a href="basics.html" class="nav__link is-active">기초 강의</a>
+      <a href="patterns.html" class="nav__link">패턴 사전</a>
+      <a href="ai-semis.html" class="nav__link">AI 반도체</a>
+      <a href="lectures.html" class="nav__link">무료 강의</a>
+      <a href="courses.html" class="nav__link">정규 과정</a>
+      <a href="ebook.html" class="nav__link">전자책</a>
+      <a href="pricing.html" class="nav__link">가격</a>
+    </div>
+    <div class="nav__cta">
+      <a href="checkout.html?product=ebook-full" class="btn btn-ghost btn-sm">전자책 구매</a>
+      <a href="checkout.html?product=course-master" class="btn btn-primary btn-sm">수강 신청</a>
+    </div>
+  </nav>
+</header>
+
+<main>
+
+<div class="page-hero">
+  <div class="container">
+    <div class="breadcrumb"><a href="index.html">HOME</a> / BASICS</div>
+    <span class="eyebrow">무료 기초 강의 · 7강</span>
+    <h1>여의도 신입이 첫 주에 배우는 <span class="grad-text">차트의 문법</span></h1>
+    <p>증권사 트레이딩 데스크에 들어오면 첫 주에 봉 하나, 선 하나 읽는 법부터 다시 배웁니다.
+       같은 차트를 보고도 기관은 사고 개인은 파는 이유가 여기서 갈립니다.
+       모든 예제는 국장·미국장의 <b>실제 일봉</b>입니다.</p>
+    <nav class="lesson-nav" aria-label="강의 목차">
+      <a href="#l1"><b>1</b> 양봉과 음봉</a>
+      <a href="#l2"><b>2</b> 이동평균선</a>
+      <a href="#l3"><b>3</b> 추세선·지지·저항</a>
+      <a href="#l4"><b>4</b> 거래량</a>
+      <a href="#l5"><b>5</b> 보조지표</a>
+      <a href="#l6"><b>6</b> 네 가지 결말</a>
+      <a href="#l7"><b>7</b> 연습문제</a>
+    </nav>
+  </div>
+</div>
+
+<!-- ===== 1강 ===== -->
+<section class="section lesson" id="l1">
+  <div class="container lesson__grid">
+    <div class="lesson__text">
+      <span class="lesson__no">LESSON 01</span>
+      <h2>봉 하나에는 하루치 전쟁이 들어 있다 — <span class="grad-text">양봉과 음봉</span></h2>
+      <p>일봉 하나는 그날의 <b>시가·고가·저가·종가</b> 네 개의 가격입니다. 종가가 시가보다 높으면 <b class="up">양봉</b>,
+         낮으면 <b class="down">음봉</b>입니다. 한국은 상승을 빨강, 하락을 파랑으로 그립니다.
+         미국 차트는 보통 상승이 초록, 하락이 빨강이니 미국장을 볼 때 색을 거꾸로 읽지 않도록 주의하세요.
+         이 사이트는 모든 시장을 한국식(빨강=상승)으로 그립니다.</p>
+      <p>몸통은 시가와 종가 사이, 꼬리는 장중에 갔다가 돌아온 가격입니다.
+         데스크에서는 꼬리를 <b>"실패한 시도"</b>라고 부릅니다. 긴 윗꼬리는 누군가 위로 끌어올렸다가 매물에 밀린 흔적이고,
+         긴 아랫꼬리는 아래로 던져진 물량을 누군가 받아낸 흔적입니다.</p>
+      <div class="lesson__table table-scroll">
+        <table class="data">
+          <thead><tr><th>모양</th><th>뜻</th><th>여의도식 해석</th></tr></thead>
+          <tbody>
+            <tr><td><b class="up">장대양봉</b></td><td>몸통이 크고 종가가 고가 근처</td><td>하루 종일 매수가 이김. 바닥권이면 출발 신호, 급등 후면 마지막 불꽃일 수 있음</td></tr>
+            <tr><td><b class="down">장대음봉</b></td><td>몸통이 크고 종가가 저가 근처</td><td>던지는 쪽이 이김. 거래량까지 크면 큰손의 이탈을 의심</td></tr>
+            <tr><td><b>긴 윗꼬리</b></td><td>고가에서 크게 밀림</td><td>위에 물량이 있다. 고점권에서 반복되면 분산(설거지)의 전형</td></tr>
+            <tr><td><b>긴 아랫꼬리</b></td><td>저가에서 크게 회복</td><td>아래에서 받아내는 손이 있다. 지지 가격대에서 나오면 의미가 큼</td></tr>
+            <tr><td><b>도지</b></td><td>시가 ≈ 종가</td><td>힘의 균형. 추세 끝에서 나오면 방향 전환을 경계</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="lesson__side">
+      <figure class="anatomy" aria-label="양봉과 음봉의 구조">
+        <svg viewBox="0 0 320 260" role="img">
+          <g font-size="12" fill="var(--ink-soft)">
+            <line x1="90" y1="26" x2="90" y2="234" stroke="var(--red)" stroke-width="2"/>
+            <rect x="66" y="70" width="48" height="120" fill="var(--red)" rx="2"/>
+            <text x="90" y="16" text-anchor="middle" fill="var(--red)" font-weight="700">양봉</text>
+            <text x="122" y="30">고가</text><text x="122" y="76">종가</text><text x="122" y="194">시가</text><text x="122" y="238">저가</text>
+            <text x="8" y="134" fill="var(--muted)">몸통</text><text x="8" y="50" fill="var(--muted)">윗꼬리</text><text x="8" y="218" fill="var(--muted)">아랫꼬리</text>
+            <line x1="240" y1="26" x2="240" y2="234" stroke="var(--blue)" stroke-width="2"/>
+            <rect x="216" y="70" width="48" height="120" fill="var(--blue)" rx="2"/>
+            <text x="240" y="16" text-anchor="middle" fill="var(--blue)" font-weight="700">음봉</text>
+            <text x="272" y="30">고가</text><text x="272" y="76">시가</text><text x="272" y="194">종가</text><text x="272" y="238">저가</text>
+          </g>
+        </svg>
+      </figure>
+      <div class="formula-box">종가 위치 = (종가 − 저가) ÷ (고가 − 저가)<br>
+        <span>0.7 이상이면 그날의 승자는 매수 쪽. 0.4 미만이면 매도 쪽.</span></div>
+    </div>
+    <div class="lesson__wide">
+      <figure class="cchart" data-basics-chart="l1-nvda">
+        <div class="cchart__head"><h3 class="cchart__title">예제 — 엔비디아 2023년 4~7월: +24%인데 음봉?</h3><span class="cchart__tag cchart__tag--real">실제 일봉 · 미국장</span></div>
+        <div class="cchart__legend"><span class="cchart__key cchart__key--up">양봉</span><span class="cchart__key cchart__key--down">음봉</span></div>
+        <div class="cchart__plot" data-plot></div>
+        <figcaption class="cchart__cap">2023년 5월 24일 장 마감 후 실적 발표, 다음 날인 5월 25일 엔비디아는 전일 대비 <b>+24.4%</b> 올랐습니다(거래량 20일 평균의 3.8배).
+          그런데 이날 봉은 <b class="down">음봉</b>입니다. 시가(38.52달러)가 전일 종가(30.54달러)보다 26% 높게 시작했고, 종가(37.98달러)는 시가보다 낮았기 때문입니다.
+          <b>양봉·음봉은 전일 대비가 아니라 그날 시가 대비</b>입니다. 그 뒤 6월 7일 저점 37.36달러까지 밀렸지만 갭(30.54~38.52달러)은 메우지 않았습니다. 메우지 않은 갭은 그 자체로 지지 구간이 됩니다.</figcaption>
+        <div class="cchart__src">자료: Yahoo Finance 일봉 (분할 반영 수정주가, 달러)</div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 2강 ===== -->
+<section class="section section--panel lesson" id="l2">
+  <div class="container lesson__grid">
+    <div class="lesson__text">
+      <span class="lesson__no">LESSON 02</span>
+      <h2>모두가 보는 선이라서 진짜가 된다 — <span class="grad-text">이동평균선</span></h2>
+      <p>이동평균선은 최근 N일 종가의 평균을 이은 선입니다. 20일선이라면 "최근 한 달 동안 이 종목을 산 사람들의 평균 단가"에 가깝습니다.
+         그래서 주가가 20일선 위에 있으면 한 달 내 매수자 대부분이 수익, 아래면 손실 상태입니다.
+         <b>손실 구간의 매수자는 본전이 오면 팝니다.</b> 이것이 이동평균선이 저항·지지로 작동하는 이유이고,
+         기관의 리스크 관리 규칙과 알고리즘 주문이 이 선들을 기준으로 짜여 있어 효과가 더 커집니다.</p>
+      <div class="formula-box">N일 이동평균 = (최근 N일 종가의 합) ÷ N<br>
+        <span>5일 ≈ 1주 · 20일 ≈ 1달(생명선) · 60일 ≈ 분기(수급선) · 120일 ≈ 반기(경기선)</span></div>
+      <ul class="lesson__list">
+        <li><b>정배열</b> 주가 &gt; 5일 &gt; 20일 &gt; 60일 &gt; 120일. 모든 기간의 매수자가 수익 → 매물이 적다.</li>
+        <li><b>역배열</b> 반대 순서. 위로 갈 때마다 본전 매물이 기다린다.</li>
+        <li><b>골든크로스</b> 단기선(20일)이 장기선(60일)을 아래에서 위로 돌파. <b>데드크로스</b>는 그 반대.</li>
+        <li>크로스는 <b>늦은 신호</b>입니다. 평균이라 이미 움직인 뒤에 확인됩니다. 방향을 확인하는 용도로만 쓰세요.</li>
+      </ul>
+    </div>
+    <div class="lesson__wide">
+      <figure class="cchart" data-basics-chart="l2-sec">
+        <div class="cchart__head"><h3 class="cchart__title">예제 — 삼성전자 2024년: 골든크로스 6주 만의 데드크로스</h3><span class="cchart__tag cchart__tag--real">실제 일봉 · 국장</span></div>
+        <div class="ma-toggle" id="maToggle" role="group" aria-label="이동평균선 켜고 끄기">
+          <button type="button" data-ma="5" aria-pressed="true"><i class="k5"></i>5일</button>
+          <button type="button" data-ma="20" aria-pressed="true"><i class="k20"></i>20일</button>
+          <button type="button" data-ma="60" aria-pressed="true"><i class="k60"></i>60일</button>
+          <button type="button" data-ma="120" aria-pressed="true"><i class="k120"></i>120일</button>
+          <span class="ma-toggle__hint">눌러서 켜고 끄기 · ○ 크로스</span>
+        </div>
+        <div class="cchart__plot" data-plot></div>
+        <figcaption class="cchart__cap">2024년 7월 2일 20일선이 60일선을 뚫고 올라가는 <b>골든크로스</b>가 나왔고, 7월 11일 장중 88,800원으로 고점을 찍었습니다.
+          그러나 8월 13일 <b>데드크로스</b> 이후 71거래일 동안 종가가 60일선 위에 있었던 날은 <b>단 하루</b>였고, 역배열 속에 11월 14일 49,900원까지 밀렸습니다.
+          골든크로스만 보고 샀다면 고점 근처에서 산 셈입니다. 크로스는 "산다"가 아니라 "추세가 바뀌었다"를 확인하는 신호입니다.</figcaption>
+        <div class="cchart__src">자료: Yahoo Finance 일봉 · ○ 20일선과 60일선의 교차 자동 표시</div>
+      </figure>
+      <figure class="cchart" data-basics-chart="l2-nvda">
+        <div class="cchart__head"><h3 class="cchart__title">대조 — 엔비디아 2023~2024: 60일선 위에서 산 1년 반</h3><span class="cchart__tag cchart__tag--real">실제 일봉 · 미국장</span></div>
+        <div class="cchart__legend"><span class="cchart__key cchart__key--up">양봉</span><span class="cchart__key cchart__key--down">음봉</span><span class="cchart__key cchart__key--ma20">20일선</span><span class="cchart__key cchart__key--ma60">60일선</span><span class="cchart__key cchart__key--gc">골든</span><span class="cchart__key cchart__key--dc">데드</span></div>
+        <div class="cchart__plot" data-plot></div>
+        <figcaption class="cchart__cap">60일선을 계산할 수 있는 315거래일 중 <b>282일(90%)</b>을 종가가 60일선 위에서 보냈습니다. 같은 기간 주가는 약 8.6배가 되었습니다.
+          데드크로스가 두 번(2023년 9월, 2024년 5월) 나왔지만 주가가 60일선 근처에서 버티며 곧 다시 골든크로스가 났습니다.
+          강한 추세에서 데드크로스는 "끝"이 아니라 "쉬어 가기"일 수 있습니다. 그래서 크로스 하나보다 <b>60일선 위에 머무는 시간</b>이 더 중요합니다.</figcaption>
+        <div class="cchart__src">자료: Yahoo Finance 일봉 (분할 반영 수정주가, 달러)</div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 3강 ===== -->
+<section class="section lesson" id="l3">
+  <div class="container lesson__grid">
+    <div class="lesson__text">
+      <span class="lesson__no">LESSON 03</span>
+      <h2>가격에도 바닥과 천장이 있다 — <span class="grad-text">추세선 · 지지 · 저항</span></h2>
+      <p><b>추세선</b>은 저점 두 개 이상(상승 추세) 또는 고점 두 개 이상(하락 추세)을 이은 선입니다.
+         상승 추세선은 아래를 받쳐 주는 <b>지지선</b>, 하락 추세선은 위를 막는 <b>저항선</b>이 됩니다.
+         같은 가격대에서 여러 번 막히면 그 가격대가 수평 지지·저항이 되고, 그 사이를 오가면 <b>박스권</b>입니다.</p>
+      <ul class="lesson__list">
+        <li>선을 그을 땐 <b>종가가 아니라 저점·고점</b>을 잇는다. 이 사이트의 점선은 저점(또는 고점)을 회귀로 이은 뒤 모든 봉의 아래(위)로 평행 이동해 그린다.</li>
+        <li>추세선은 <b>거래량이 실린 봉으로 깨질 때</b>만 의미가 있다. 거래량 없이 살짝 깨졌다가 돌아오는 건 흔한 속임수다.</li>
+        <li>깨진 지지선은 저항선이 된다. 그 가격에 산 사람들이 본전에 팔려고 기다리기 때문이다.</li>
+      </ul>
+    </div>
+    <div class="lesson__wide lesson__pair">
+      <figure class="cchart" data-basics-chart="l3-hdhe">
+        <div class="cchart__head"><h3 class="cchart__title">상승 추세선 — HD현대일렉트릭 2023.03~2024.03</h3><span class="cchart__tag cchart__tag--real">실제 일봉 · 국장</span></div>
+        <div class="cchart__legend"><span class="cchart__key cchart__key--up">양봉</span><span class="cchart__key cchart__key--down">음봉</span><span class="cchart__key cchart__key--ma60">60일선</span><span class="cchart__key cchart__key--trend">추세선</span><span class="cchart__key cchart__key--acc">매집봉</span><span class="cchart__key cchart__key--dist">분산봉</span></div>
+        <div class="cchart__plot" data-plot></div>
+        <figcaption class="cchart__cap">4월 5일 첫 매집봉, 4월 13일 거래량 6.1배의 돌파 이후 1년간 저점이 계속 높아졌습니다. 중간중간 ▼ 분산봉이 나와도 저점은 추세선 위에서 멈췄습니다. 수익률 <b>+297%</b>.</figcaption>
+      </figure>
+      <figure class="cchart" data-basics-chart="l3-smci">
+        <div class="cchart__head"><h3 class="cchart__title">하락 저항선 — 슈퍼마이크로 2024년</h3><span class="cchart__tag cchart__tag--real">실제 일봉 · 미국장</span></div>
+        <div class="cchart__legend"><span class="cchart__key cchart__key--up">양봉</span><span class="cchart__key cchart__key--down">음봉</span><span class="cchart__key cchart__key--ma60">60일선</span><span class="cchart__key cchart__key--trend">추세선</span></div>
+        <div class="cchart__plot" data-plot></div>
+        <figcaption class="cchart__cap">3월 8일 고점 이후 고점을 이은 저항선 아래에서 반등이 번번이 막혔습니다. 8월 말 공매도 리서치 보고서와 연차보고서 제출 지연이 겹친 8월 28일 <b>−19.0%</b>,
+          감사인 사임 공시가 나온 10월 30일에는 거래량 5.4배의 분산봉이 찍혔습니다. 60일선 위에 있던 날은 172거래일 중 33일뿐입니다.</figcaption>
+        <div class="cchart__src">자료: Yahoo Finance 일봉 (분할 반영 수정주가, 달러)</div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 4강 ===== -->
+<section class="section section--panel lesson" id="l4">
+  <div class="container lesson__grid">
+    <div class="lesson__text">
+      <span class="lesson__no">LESSON 04</span>
+      <h2>가격은 꾸밀 수 있어도 거래량은 못 꾸민다 — <span class="grad-text">거래량</span></h2>
+      <p>가격은 적은 돈으로도 움직일 수 있지만, 큰 자금이 들어오고 나가는 흔적은 거래량에 남습니다.
+         그래서 데스크에서는 봉보다 거래량 막대를 먼저 봅니다. 기준은 <b>최근 20일 평균 대비 몇 배인가</b>입니다.</p>
+      <div class="formula-box">거래량 배수 = 오늘 거래량 ÷ 최근 20일 평균 거래량<br>
+        <span>1.7배 이상 + 종가 위치 0.7 이상 + 몸통 3.5% 이하 → ▲ 매집봉 · 1.7배 이상 + 종가 위치 0.4 미만 → ▼ 분산봉</span></div>
+      <ul class="lesson__list">
+        <li><b>바닥의 거래량</b>은 누군가 받아내는 것, <b>고점의 거래량</b>은 누군가 넘기는 것일 가능성이 높다.</li>
+        <li>거래량 없이 오르는 종목은 두 가지다. 팔 사람이 없을 만큼 강하거나, <b>거래 자체가 통제되고 있거나.</b>
+          후자의 실제 사례는 <a href="index.html#files">홈의 여의도 파일</a>에서 다룹니다.</li>
+        <li>자세한 판정 기준과 반례는 <a href="read.html#sec-2-2-2">전자책 2.2절(무료)</a>에 있습니다.</li>
+      </ul>
+    </div>
+    <div class="lesson__wide">
+      <figure class="cchart" data-basics-chart="l4-hynix">
+        <div class="cchart__head"><h3 class="cchart__title">예제 — SK하이닉스 2023.03~2024.02: 거래량이 먼저 말해 준 1년</h3><span class="cchart__tag cchart__tag--real">실제 일봉 · 국장</span></div>
+        <div class="cchart__legend"><span class="cchart__key cchart__key--up">양봉</span><span class="cchart__key cchart__key--down">음봉</span><span class="cchart__key cchart__key--ma20">20일선</span><span class="cchart__key cchart__key--ma60">60일선</span><span class="cchart__key cchart__key--acc">매집봉</span><span class="cchart__key cchart__key--dist">분산봉</span></div>
+        <div class="cchart__plot" data-plot></div>
+        <figcaption class="cchart__cap">저점 다음 날인 2023년 3월 17일, 거래량 1.96배·종가 위치 0.78의 첫 매집봉. 그 뒤 1년 동안 ▲가 10번, ▼가 6번 나왔고 주가는 +77% 올랐습니다.
+          ▼가 나온 직후에는 짧은 조정이, ▲가 몰린 구간 뒤에는 상승이 이어진 패턴을 확인해 보세요.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 5강 ===== -->
+<section class="section lesson" id="l5">
+  <div class="container lesson__grid">
+    <div class="lesson__text">
+      <span class="lesson__no">LESSON 05</span>
+      <h2>지표는 거짓말을 안 한다, 다만 늦을 뿐 — <span class="grad-text">RSI · MACD · 볼린저밴드</span></h2>
+      <div class="ind-grid">
+        <article class="ind">
+          <h3>RSI (14)</h3>
+          <div class="formula-box">RSI = 100 − 100 ÷ (1 + 평균 상승폭 ÷ 평균 하락폭)</div>
+          <p>최근 14일 동안 오른 힘과 내린 힘의 비율. 70 이상 과매수, 30 이하 과매도라고 부릅니다.</p>
+        </article>
+        <article class="ind">
+          <h3>MACD</h3>
+          <div class="formula-box">MACD = 12일 지수이평 − 26일 지수이평<br>시그널 = MACD의 9일 지수이평</div>
+          <p>단기와 장기 평균의 간격. MACD가 시그널 위에 있으면 상승 탄력이 붙는 중, 아래면 꺾이는 중입니다.</p>
+        </article>
+        <article class="ind">
+          <h3>볼린저밴드 (20, 2)</h3>
+          <div class="formula-box">중심선 = 20일 이평 · 상·하단 = 중심선 ± 2 × 표준편차</div>
+          <p>가격이 평소 움직이는 폭. 밴드 밖은 "평소와 다른 날"입니다. 밴드가 좁아지면 큰 움직임이 가까워진 것입니다.</p>
+        </article>
+      </div>
+    </div>
+    <div class="lesson__wide">
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table class="data" id="indicatorTable">
+            <caption class="lesson__cap">삼성전자 2024년 — 실제 일봉으로 계산한 지표 값</caption>
+            <thead><tr><th>날짜</th><th class="num">종가</th><th class="num">RSI(14)</th><th class="num">MACD</th><th class="num">볼린저 위치</th></tr></thead>
+            <tbody><tr><td colspan="5">계산 중…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="callout-box">
+        <b>가장 비싼 착각: "과매도니까 싸다"</b>
+        삼성전자는 2024년 8월 5일(블랙먼데이) RSI가 30 아래로 떨어져 "과매도"였고 볼린저 하단도 뚫었습니다. 교과서대로라면 매수 자리입니다.
+        그러나 주가는 그 뒤 석 달 동안 약 30% 더 떨어졌고, RSI는 11월 14일 이 기간 최저치까지 내려갔습니다.
+        <b>역배열(2강)과 데드크로스가 진행 중인 종목에서 과매도는 매수 신호가 아니라 하락이 강하다는 증거</b>입니다.
+        지표는 추세(2·3강)와 수급(4강) 다음에 보는 세 번째 도구입니다.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 6강 ===== -->
+<section class="section section--panel lesson" id="l6">
+  <div class="container">
+    <div class="sec-head">
+      <span class="lesson__no">LESSON 06</span>
+      <h2>같은 기준, <span class="grad-text">네 가지 결말</span> — 국장 2 · 미국장 2</h2>
+      <p>네 종목에 똑같은 기준을 적용했습니다. 아래 숫자는 모두 실제 일봉에서 이 페이지가 직접 계산한 값입니다.
+         60일선 위에 머문 비율과 결말이 거의 그대로 겹친다는 점을 보세요.</p>
+    </div>
+    <div class="table-wrap">
+      <div class="table-scroll">
+        <table class="data" id="compareTable">
+          <thead><tr><th>종목</th><th class="num">기간</th><th class="num">수익률</th><th class="num">60일선 위 비율</th><th class="num">▲ / ▼</th></tr></thead>
+          <tbody><tr><td colspan="5">계산 중…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="grid grid-2 lesson__takeaways">
+      <article class="card"><h3>올라간 둘의 공통점</h3><p>SK하이닉스와 엔비디아는 기간 대부분을 60일선 위에서 보냈고, 큰 상승의 출발점에 거래량이 평소의 2~4배로 실렸습니다. 데드크로스가 나와도 종가가 60일선 아래로 크게 내려가지 않았습니다(최대 SK하이닉스 −2.9%, 엔비디아 −9.5%). 엔비디아는 ▼ 분산봉이 9번이나 찍혔지만 추세를 꺾지 못했습니다. 봉 하나의 신호보다 60일선이라는 큰 그림이 먼저입니다.</p></article>
+      <article class="card"><h3>무너진 둘의 공통점</h3><p>삼성전자와 슈퍼마이크로는 고점 뒤 데드크로스가 나오며 대부분의 기간을 60일선 아래에서 보냈습니다. 반등은 짧았고, 하락 구간마다 거래량을 실은 ▼ 분산봉이 반복됐습니다.</p></article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 7강 ===== -->
+<section class="section lesson" id="l7">
+  <div class="container">
+    <div class="sec-head">
+      <span class="lesson__no">LESSON 07</span>
+      <h2>연습문제 — <span class="grad-text">데스크 입문 테스트</span></h2>
+      <p>답을 누르면 바로 채점과 해설이 나옵니다. 점수: <b class="mono" id="quizScore">0 / 7</b></p>
+    </div>
+    <div class="bquiz" id="basicsQuiz">
+      <div class="bq" data-answer="b">
+        <p class="bq__q"><b>Q1.</b> 시가 10,000 · 고가 10,700 · 저가 9,900 · 종가 10,500인 봉은?</p>
+        <div class="bq__choices"><button type="button" data-choice="a">음봉, 종가 위치 0.25</button><button type="button" data-choice="b">양봉, 종가 위치 0.75</button><button type="button" data-choice="c">도지</button></div>
+        <p class="bq__exp" hidden>종가(10,500) &gt; 시가(10,000)라 양봉. 종가 위치 = (10,500 − 9,900) ÷ (10,700 − 9,900) = 600 ÷ 800 = 0.75로 매수 우위입니다.</p>
+      </div>
+      <div class="bq" data-answer="a">
+        <p class="bq__q"><b>Q2.</b> 20일선이 60일선을 아래에서 위로 뚫는 것은?</p>
+        <div class="bq__choices"><button type="button" data-choice="a">골든크로스</button><button type="button" data-choice="b">데드크로스</button><button type="button" data-choice="c">정배열</button></div>
+        <p class="bq__exp" hidden>골든크로스. 다만 2강 삼성전자처럼 고점 직전에 나올 수도 있는 늦은 신호입니다.</p>
+      </div>
+      <div class="bq" data-answer="c">
+        <p class="bq__q"><b>Q3.</b> 정배열의 순서로 맞는 것은?</p>
+        <div class="bq__choices"><button type="button" data-choice="a">120일 &gt; 60일 &gt; 20일 &gt; 주가</button><button type="button" data-choice="b">20일 &gt; 주가 &gt; 60일</button><button type="button" data-choice="c">주가 &gt; 20일 &gt; 60일 &gt; 120일</button></div>
+        <p class="bq__exp" hidden>짧은 선일수록 위. 모든 기간의 매수자가 수익 상태라 위에서 기다리는 본전 매물이 적습니다.</p>
+      </div>
+      <div class="bq" data-answer="b">
+        <p class="bq__q"><b>Q4.</b> 거래량 2.3배, 종가 위치 0.12. 고점 부근이다. 이 봉은?</p>
+        <div class="bq__choices"><button type="button" data-choice="a">매집봉</button><button type="button" data-choice="b">분산봉</button><button type="button" data-choice="c">판단 불가</button></div>
+        <p class="bq__exp" hidden>거래량 1.7배 이상 + 종가 위치 0.4 미만 = 분산봉. 고점에서 누군가 큰 물량을 넘긴 날입니다. 전자책 2.4절의 에코프로 2023년 7월 26일이 실제 사례입니다.</p>
+      </div>
+      <div class="bq" data-answer="a">
+        <p class="bq__q"><b>Q5.</b> 상승 추세선이 깨졌다. 가장 먼저 확인할 것은?</p>
+        <div class="bq__choices"><button type="button" data-choice="a">깬 봉의 거래량</button><button type="button" data-choice="b">RSI</button><button type="button" data-choice="c">뉴스</button></div>
+        <p class="bq__exp" hidden>거래량이 실린 이탈만 진짜 이탈입니다. 거래량 없는 살짝 이탈은 되돌림이 흔합니다.</p>
+      </div>
+      <div class="bq" data-answer="c">
+        <p class="bq__q"><b>Q6.</b> 역배열 하락 중인 종목의 RSI가 25다. 올바른 해석은?</p>
+        <div class="bq__choices"><button type="button" data-choice="a">과매도, 바로 매수</button><button type="button" data-choice="b">곧 반등이 확실하다</button><button type="button" data-choice="c">하락이 강하다는 뜻일 수 있다</button></div>
+        <p class="bq__exp" hidden>5강의 삼성전자 2024년. 8월 RSI 30 아래에서 산 사람은 석 달 뒤 30% 더 낮은 가격을 봤습니다.</p>
+      </div>
+      <div class="bq" data-answer="b">
+        <p class="bq__q"><b>Q7.</b> 하루 거래량이 평소 4~5만 주로 말라 있는데 몇 달째 매끈하게 오르는 종목. 가장 큰 위험은?</p>
+        <div class="bq__choices"><button type="button" data-choice="a">너무 비싸다</button><button type="button" data-choice="b">팔고 싶을 때 팔 수 없다</button><button type="button" data-choice="c">배당이 적다</button></div>
+        <p class="bq__exp" hidden>유동성이 없는 상승은 소수가 가격을 만들 수 있다는 뜻입니다. 2023년 4월 SG증권발 하한가 사태 때 대성홀딩스는 시가부터 하한가에 묶여 사흘간 거의 팔 수 없었습니다. <a href="index.html#files">홈의 여의도 파일</a>에서 실제 차트를 보세요.</p>
+      </div>
+    </div>
+    <div class="lesson__next">
+      <a href="index.html#challenge" class="btn btn-primary"><i class="fas fa-crosshairs"></i> 매집봉 찾기 체험</a>
+      <a href="read.html" class="btn btn-ghost"><i class="fas fa-book-open"></i> 전자책 1–2장 무료로 읽기</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a href="index.html" class="brand" style="margin-bottom:14px">
+          <span class="brand__mark" aria-hidden="true">SR</span>
+          <span>
+            <span class="brand__text">수급<span>레이더</span></span>
+            <span class="brand__sub">Supply Radar</span>
+          </span>
+        </a>
+        <p>국내·해외 주식 수급 데이터를 읽는 실전 교육.
+          강의 · 전자책 · 주간 리포트로 매집 판별 훈련을 제공합니다.</p>
+      </div>
+      <div>
+        <h4>교육</h4>
+        <ul>
+          <li><a href="basics.html">기초 강의</a></li>
+          <li><a href="lectures.html">무료 강의</a></li>
+          <li><a href="courses.html">정규 과정</a></li>
+          <li><a href="ebook.html">전자책</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>도구</h4>
+        <ul>
+          <li><a href="radar.html">수급 레이더</a></li>
+          <li><a href="patterns.html">패턴 사전</a></li>
+          <li><a href="index.html#challenge">매집봉 찾기</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>고객지원</h4>
+        <ul>
+          <li><a href="index.html#faq">자주 묻는 질문</a></li>
+          <li><a href="support.html">1:1 문의</a></li>
+          <li><a href="support.html">이용약관 · 개인정보</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="disclaimer">
+      <b>투자 위험 고지</b> — 이 강의의 차트는 과거 실제 일봉이며, 해설은 교육 목적의 사후 분석입니다.
+      특정 종목의 매수·매도 권유 또는 투자자문이 아니며, 과거의 패턴이 미래 수익을 보장하지 않습니다.
+      주식 투자는 원금 손실이 발생할 수 있으며, 투자 판단과 그 결과에 대한 책임은 투자자 본인에게 있습니다.
+    </div>
+    <div class="footer-bottom">
+      <span>© <span data-year>2026</span> 수급레이더 Supply Radar. All rights reserved.</span>
+      <span class="mono">BASICS · 7 LESSONS · REAL CHARTS</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/candles.js"></script>
+<script src="js/site.js"></script>
+<script src="js/basics.js"></script>
+</body>
+</html>

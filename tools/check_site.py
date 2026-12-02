@@ -42,6 +42,7 @@ CSS = sorted((ROOT / 'css').glob('*.css'))
 SCRIPT_ORDER = {
     'ai-semis.html': ['config', 'products', 'market', 'live', 'site'],
     'business.html': ['config', 'products', 'site'],
+    'basics.html': ['candles', 'site', 'basics'],
     'checkout.html': ['config', 'products', 'pg', 'site', 'checkout'],
     'courses.html': ['products', 'site'],
     'ebook.html': ['products', 'site'],
@@ -267,6 +268,8 @@ def check_ebook_preview():
     # 실제 사례: id 중복 금지, 스냅샷 목록(index.json)의 파일 존재
     full = read(ROOT / 'content' / 'ebook-full.js')
     ids = re.findall(r"real: \{ id: '([^']+)'", full)
+    other = ''.join(read(ROOT / 'js' / f) for f in ('basics.js', 'home.js') if (ROOT / 'js' / f).exists())
+    used = set(ids) | set(re.findall(r"real: \{ id: '([^']+)'", other))
     if len(ids) != len(set(ids)):
         fail('ebook', f'실제 사례 id 중복: {sorted(i for i in ids if ids.count(i) > 1)}')
     idx = ROOT / 'data' / 'cases' / 'index.json'
@@ -274,8 +277,11 @@ def check_ebook_preview():
         for cid in json.loads(read(idx)).get('cases', []):
             if not (ROOT / 'data' / 'cases' / f'{cid}.json').exists():
                 fail('ebook', f'data/cases/index.json 에 {cid} 가 있지만 파일이 없음')
-            if cid not in ids:
-                fail('ebook', f'data/cases/{cid}.json 은 원고에 없는 사례')
+            if cid not in used:
+                fail('ebook', f'data/cases/{cid}.json 은 어디에서도 쓰지 않는 사례')
+        for cid in used:
+            if cid not in json.loads(read(idx)).get('cases', []):
+                fail('ebook', f'{cid}: 스냅샷이 없음 → python3 tools/fetch_cases.py {cid}')
     ok('ebook', f'공개 원고는 1–{keep}장 본문만 포함, content/ebook-full.js 와 동기화')
 
 

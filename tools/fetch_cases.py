@@ -4,7 +4,7 @@
     python3 tools/fetch_cases.py            # 원고의 실제 사례 전부
     python3 tools/fetch_cases.py hanmi-2023 # 하나만
 
-content/ebook-full.js 의 { type: 'chart', real: { id, symbol, from, to } } 블록을 읽어
+content/ebook-full.js · js/basics.js · js/home.js 의 real: { id, symbol, name, from, to } 정의를 읽어
 실제 일봉을 받아 저장하고 data/cases/index.json 목록을 갱신한다.
 스냅샷이 있으면 전자책은 외부 시세 서버 없이 항상 같은 차트를 그린다 (js/candles.js loadReal).
 네트워크가 query1.finance.yahoo.com 에 닿는 곳에서 실행한다. 표준 라이브러리만 사용.
@@ -57,8 +57,10 @@ def fetch(symbol, start, end):
 
 
 def main():
-    src = (ROOT / 'content' / 'ebook-full.js').read_text(encoding='utf-8')
-    specs = SPEC_RE.findall(src)
+    # 실제 사례 정의가 들어 있는 파일들 (전자책 원고 · 기초 강의 · 홈)
+    sources = [ROOT / 'content' / 'ebook-full.js', ROOT / 'js' / 'basics.js', ROOT / 'js' / 'home.js']
+    src = ''.join(p.read_text(encoding='utf-8') for p in sources if p.exists())
+    specs = list(dict.fromkeys(SPEC_RE.findall(src)))
     only = set(sys.argv[1:])
     OUT.mkdir(parents=True, exist_ok=True)
     index_path = OUT / 'index.json'

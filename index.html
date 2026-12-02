@@ -38,6 +38,7 @@
     <button class="nav-toggle" aria-label="메뉴 열기" aria-expanded="false" aria-controls="navLinks"><i class="fas fa-bars"></i></button>
     <div class="nav__links" id="navLinks">
       <a href="radar.html" class="nav__link">수급 레이더</a>
+      <a href="basics.html" class="nav__link">기초 강의</a>
       <a href="patterns.html" class="nav__link">패턴 사전</a>
       <a href="ai-semis.html" class="nav__link">AI 반도체</a>
       <a href="lectures.html" class="nav__link">무료 강의</a>
@@ -58,15 +59,15 @@
 <section class="hero">
   <div class="container hero__inner">
     <div class="hero__copy">
-      <span class="eyebrow">국내 · 해외 주식 수급 분석</span>
+      <span class="eyebrow">여의도 프랍 데스크 출신이 공개하는 수급의 문법</span>
       <h1>
-        세력이 사고 있는 흔적,<br>
-        <span class="grad-text line2">숫자로 먼저 포착합니다.</span>
+        여의도는 알고, 개인만 모르는 것.<br>
+        <span class="grad-text line2">돈의 흔적은 차트에 남습니다.</span>
       </h1>
       <p class="hero__lead">
-        여의도 증권사 <strong>프랍 운용 데스크</strong> 출신 저자가 기관·외국인·큰손의 수급이
-        차트에 남기는 흔적을 읽는 법을 가르칩니다. 코스피·코스닥부터 나스닥·NYSE까지,
-        뉴스가 나오기 전에 거래량과 봉에 먼저 나타나는 신호를 읽는 훈련입니다.
+        작전 세력은 거래를 말리고, 기관은 한 번에 못 사서 나눠 담고, 큰손은 공시 직전까지 조용합니다.
+        여의도 증권사 <strong>프랍 운용 데스크</strong>에서 그 수급을 매일 상대해 온 저자가,
+        누구나 볼 수 있는 공개 데이터만으로 그 흔적을 읽는 법을 가르칩니다. 국장부터 미국장까지.
       </p>
       <div class="hero__actions">
         <a href="courses.html" class="btn btn-primary">
@@ -91,7 +92,7 @@
         </div>
         <div class="hero__stat">
           <b data-count="13">0</b>
-          <span>년차 리서치 경력</span>
+          <span>년차 증권사 프랍 운용</span>
         </div>
       </div>
     </div>
@@ -180,13 +181,89 @@
   </div>
 </section>
 
+<!-- ================= 여의도 파일 ================= -->
+<section class="section section--panel files" id="files">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow eyebrow--amber">CLASSIFIED · 여의도 파일</span>
+      <h2>차트 뒤에서 움직이는 <span class="grad-text">네 개의 손</span></h2>
+      <p>음모론처럼 들리지만, 전부 공개된 데이터에 흔적이 남습니다.
+         여의도에서는 다 아는 이야기이고, 개인만 그 흔적을 읽는 법을 배운 적이 없을 뿐입니다.
+         <span class="files__tip">가려진 문장은 눌러서 여세요.</span></p>
+    </div>
+
+    <div class="files__grid">
+      <article class="file reveal">
+        <div class="file__head"><span class="file__no">FILE 01</span><span class="file__stamp">작전</span></div>
+        <h3>작전 세력 — 가격을 만들고, 거래를 말린다</h3>
+        <p>판결과 수사로 드러난 수법은 늘 비슷합니다. 여러 계좌로 서로 사고팔며 거래를 꾸미고, 유통 물량을 묶어
+           <button type="button" class="redact">적은 거래만으로 가격을 계단처럼 끌어올립니다</button>.</p>
+        <p class="file__trace"><b>남는 흔적</b> 거래량은 말라 있는데 흔들림 없이 오르는 차트 · 특정 창구 집중 · 어느 날 갑자기 연속 하한가</p>
+        <p class="file__end">개인의 역할: <button type="button" class="redact">마지막 물량을 받아 주는 사람</button></p>
+      </article>
+      <article class="file reveal">
+        <div class="file__head"><span class="file__no">FILE 02</span><span class="file__stamp">기관</span></div>
+        <h3>기관 — 한 번에 못 사고, 분기말엔 꾸민다</h3>
+        <p>운용 규모가 크면 하루에 다 사면 자기가 가격을 올립니다. 그래서 며칠에서 몇 주에 걸쳐 나눠 담습니다.
+           분기말에는 <button type="button" class="redact">보유 종목의 종가를 관리하는 윈도드레싱</button>이 나오고, 지분을 넘길 땐 장 시작 전 블록딜로 할인해 넘깁니다.</p>
+        <p class="file__trace"><b>남는 흔적</b> 작은 몸통 + 반복되는 거래량(매집봉) · 분기 마지막 주 종가 급등 · 블록딜 다음 날 시가 갭 하락</p>
+        <p class="file__end">읽는 법: <a href="basics.html#l4">기초 강의 4강 — 거래량</a></p>
+      </article>
+      <article class="file reveal">
+        <div class="file__head"><span class="file__no">FILE 03</span><span class="file__stamp">큰손</span></div>
+        <h3>큰손 — 5% 직전까지는 조용하다</h3>
+        <p>상장사 지분을 5% 이상 갖게 되면 5영업일 안에 대량보유 보고(이른바 5%룰)를 해야 합니다.
+           그래서 큰손의 매수는 <button type="button" class="redact">보고 의무가 생기기 직전까지 소리 없이</button> 쌓이고, 공시가 뜨는 날 시장은 처음 그 존재를 압니다.</p>
+        <p class="file__trace"><b>남는 흔적</b> 공시 전 몇 주간 이어지는 매집봉 · 공시 당일 거래량 폭증 · 오너 일가 지분 변동 전후의 이상 거래</p>
+        <p class="file__end">확인처: DART 전자공시 "주식등의 대량보유상황보고서"</p>
+      </article>
+      <article class="file reveal">
+        <div class="file__head"><span class="file__no">FILE 04</span><span class="file__stamp">외국인</span></div>
+        <h3>외국인 — 종목이 아니라 나라를 사고판다</h3>
+        <p>외국인 자금의 상당 부분은 개별 종목이 아니라 지수와 국가 비중으로 움직입니다. MSCI 같은 지수 정기 변경, 환율,
+           반도체 업황이 바뀌면 <button type="button" class="redact">대형주부터 기계적으로 비중을 줄입니다</button>.</p>
+        <p class="file__trace"><b>남는 흔적</b> 지수 변경일 종가 동시호가의 거래량 · 대형주 동반 하락 · 연속 순매도 일수</p>
+        <p class="file__end">실제 사례: <a href="basics.html#l2">기초 강의 2강 — 삼성전자 2024</a></p>
+      </article>
+    </div>
+
+    <div class="case-file reveal">
+      <div class="case-file__head">
+        <span class="file__no">CASE FILE · 2023.04.24</span>
+        <h3>작전의 마지막 날 — SG증권발 하한가 사태</h3>
+        <p>2023년 4월 24일, 외국계 SG증권 창구에서 매도 물량이 쏟아지며 삼천리·서울가스·대성홀딩스·선광·다우데이타·하림지주·세방·다올투자증권
+           8개 종목이 동시에 하한가로 무너졌습니다. 이후 금융당국과 검찰 수사로 장기간에 걸친 시세조종 혐의가 드러나 관련자들이 기소됐습니다.
+           아래는 그중 대성홀딩스의 실제 일봉입니다.</p>
+      </div>
+      <figure class="cchart case-file__chart">
+        <div class="cchart__head"><h4 class="cchart__title">대성홀딩스 일봉 — 2023.02.27 ~ 2023.06.30</h4><span class="cchart__tag cchart__tag--real">실제 일봉 · 국장</span></div>
+        <div class="cchart__legend"><span class="cchart__key cchart__key--up">양봉</span><span class="cchart__key cchart__key--down">음봉</span><span class="cchart__key cchart__key--ma20">20일선</span></div>
+        <div id="caseFilePlot"></div>
+      </figure>
+      <div class="case-file__facts">
+        <div><em>폭락 전 두 달 하루 평균 거래량</em><b>4만 7천 주</b></div>
+        <div><em>같은 기간 하루 평균 변동</em><b>1.17%</b></div>
+        <div><em>4월 24일</em><b class="down">−30.0%</b></div>
+        <div><em>4월 25~27일</em><b>시가부터 하한가 3일</b></div>
+        <div><em>4월 28일 거래량</em><b>평소의 391배</b></div>
+        <div><em>3월 고점 → 6월 저점</em><b class="down">−89.8%</b></div>
+      </div>
+      <p class="case-file__lesson"><b>이 차트의 진짜 경고는 가격이 아니라 거래량이었습니다.</b>
+        폭락 직전 두 달, 주가는 13만원 안팎에서 거의 흔들리지 않았고 하루 거래량은 4만 주대에 불과했습니다.
+        팔 사람도 살 사람도 없는 것처럼 보이는 "안정"은, 소수가 가격을 쥐고 있다는 뜻일 수 있습니다.
+        그리고 하한가가 시가부터 굳으면 <b>팔고 싶어도 팔 수 없습니다.</b> 4월 25~27일 사흘간의 거래량이 그 증거입니다.</p>
+      <p class="case-file__src">자료: Yahoo Finance 일봉 · 사건 개요는 언론 보도와 공개된 수사·기소 내용 기준. 특정 개인에 대한 판단이 아닌 교육 목적의 사후 분석입니다.</p>
+    </div>
+  </div>
+</section>
+
 <!-- ================= 저자 ================= -->
 <section class="section section--panel" id="author">
   <div class="container">
     <div class="author">
       <div class="author__intro reveal">
         <span class="eyebrow">저자 소개</span>
-        <h2>여의도 프랍 데스크에서<br><span class="grad-text">기관의 수급</span>을 상대해 온 사람이 씁니다</h2>
+        <h2>여의도 프랍 데스크 13년,<br><span class="grad-text">기관의 수급</span>을 상대해 온 사람이 씁니다</h2>
         <p>저자는 여의도 증권사의 <strong>프랍(자기자본) 운용</strong> 데스크 출신입니다.
            회사 돈으로 직접 매매하며, 외국인·연기금·자산운용사 같은 기관과 큰손의 물량이
            호가창과 체결, 그리고 하루의 봉에 어떤 흔적을 남기는지를 매일 상대해 왔습니다.</p>

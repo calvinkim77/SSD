@@ -93,6 +93,49 @@
     window.addEventListener('sr:quotes', paintPreview);
   }
 
+  /* ---------- 여의도 파일: 가려진 문장 열기 ---------- */
+  document.querySelectorAll('.redact').forEach((btn) => {
+    btn.setAttribute('aria-label', '가려진 문장 보기');
+    btn.addEventListener('click', () => {
+      btn.classList.add('is-open');
+      btn.removeAttribute('aria-label');
+    });
+  });
+
+  /* ---------- 여의도 파일: SG증권발 하한가 실제 일봉 ----------
+     tools/fetch_cases.py 가 아래 real 정의를 읽어 data/cases/ 에 스냅샷을 만든다 (한 줄 유지) */
+  (function caseFile() {
+    const host = document.getElementById('caseFilePlot');
+    if (!host || !window.SR || !window.SR.candles) return;
+    const C = window.SR.candles;
+    const CASE = { real: { id: 'daesung-2023', symbol: '016710.KS', name: '대성홀딩스', from: '2023-02-27', to: '2023-06-30' } };
+    const start = () => {
+      const height = window.innerWidth < 640 ? 270 : 340;
+      host.style.height = height + 'px';
+      C.loadReal(CASE.real).then((candles) => {
+        C.mount(host, candles, {
+          height: height, ma: [20], showMarks: false,
+          notes: [
+            { t: '2023-04-24', text: '−30% · SG증권 창구 매도' },
+            { t: '2023-04-26', text: '시가부터 하한가 3일', below: true },
+            { t: '2023-04-28', text: '거래량 391배' }
+          ]
+        });
+      }).catch(() => {
+        const box = document.createElement('div');
+        box.className = 'cchart__fail';
+        box.textContent = '대성홀딩스 일봉을 불러오지 못했습니다. 새로고침해 주세요.';
+        host.appendChild(box);
+      });
+    };
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((en) => { if (en[0].isIntersecting) { io.disconnect(); start(); } }, { rootMargin: '300px 0px' });
+      io.observe(host);
+    } else {
+      start();
+    }
+  })();
+
   /* ---------- 매집봉 찾기 체험 (#challenge) ----------
      개념도 데이터(SR.candles.scenario('accumulation'))에서 사용자가 봉을 고르고,
      전자책 2.2절 조건 1–3 자동 판정과 비교한다. */

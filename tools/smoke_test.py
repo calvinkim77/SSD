@@ -74,7 +74,7 @@ def new_page(browser, base, table_log=None):
 
 
 def test_all_pages(browser, base):
-    print('■ 13개 페이지 로드 (JS 오류·로컬 404 없어야 함)')
+    print(f'■ {len(PAGES)}개 페이지 로드 (JS 오류·로컬 404 없어야 함)')
     for name in PAGES:
         page, errors = new_page(browser, base)
         page.goto(base + name, wait_until='load')
@@ -180,6 +180,42 @@ def test_ebook_charts(browser, base):
     page.close()
 
 
+def test_basics(browser, base):
+    print('■ 기초 강의 (실제 일봉 6개 · 지표표 · 비교표 · 연습문제)')
+    page, errors = new_page(browser, base)
+    page.goto(base + 'basics.html', wait_until='load')
+    height = page.evaluate('document.body.scrollHeight')
+    for y in range(0, height, 600):
+        page.evaluate(f'window.scrollTo(0, {y})')
+        page.wait_for_timeout(80)
+    page.wait_for_timeout(1200)
+    n = page.locator('[data-basics-chart]').count()
+    drawn = page.locator('[data-basics-chart] svg').count()
+    check(n >= 6 and drawn == n, f'차트 {drawn}/{n}개 렌더')
+    check(page.locator('#indicatorTable tbody tr').count() == 3, '보조지표 표 3행 계산')
+    check(page.locator('#compareTable tbody tr').count() == 4, '네 가지 결말 표 4행 계산')
+    page.locator('.bq').first.locator('button[data-choice="b"]').click()
+    check(page.locator('#quizScore').inner_text().startswith('1 / 7'), '연습문제 채점')
+    page.locator('#maToggle button[data-ma="5"]').click()
+    check(page.locator('#maToggle button[data-ma="5"]').get_attribute('aria-pressed') == 'false', '이동평균선 토글')
+    check(not errors, '오류 없음' + (f' → {errors[:3]}' if errors else ''))
+    page.close()
+
+
+def test_case_file(browser, base):
+    print('■ 홈 여의도 파일 (가려진 문장 · 사건 차트)')
+    page, errors = new_page(browser, base)
+    page.goto(base + 'index.html#files', wait_until='load')
+    page.locator('#caseFilePlot').scroll_into_view_if_needed()
+    page.wait_for_timeout(1200)
+    check(page.locator('#caseFilePlot svg').count() == 1, '대성홀딩스 실제 일봉 렌더')
+    first = page.locator('.redact').first
+    first.click()
+    check('is-open' in (first.get_attribute('class') or ''), '가려진 문장 열림')
+    check(not errors, '오류 없음' + (f' → {errors[:3]}' if errors else ''))
+    page.close()
+
+
 def test_checkout_forged_return(browser, base):
     print('■ 결제 위조 URL 차단 (demo 모드)')
     log = []
@@ -220,7 +256,7 @@ def main():
         exe = os.environ.get('CHROMIUM_PATH')
         browser = pw.chromium.launch(executable_path=exe) if exe else pw.chromium.launch()
         try:
-            for test in (test_all_pages, test_mobile_overflow, test_radar_and_stock, test_reader_preview, test_home_quiz, test_ebook_charts,
+            for test in (test_all_pages, test_mobile_overflow, test_radar_and_stock, test_reader_preview, test_home_quiz, test_ebook_charts, test_basics, test_case_file,
                          test_checkout_forged_return, test_checkout_xss):
                 try:
                     test(browser, base)
