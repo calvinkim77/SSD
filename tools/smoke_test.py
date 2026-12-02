@@ -158,7 +158,7 @@ def test_home_quiz(browser, base):
 
 
 def test_ebook_charts(browser, base):
-    print('■ 전자책 차트 (개념도 + 실제 사례 오프라인 폴백)')
+    print('■ 전자책 차트 (개념도 + 실제 사례 스냅샷)')
     page, errors = new_page(browser, base)
     page.goto(base + 'read.html', wait_until='load')
     page.wait_for_timeout(400)
@@ -171,8 +171,10 @@ def test_ebook_charts(browser, base):
     concept = page.locator('.cchart:not(:has(.cchart__tag--real)) svg').count()
     check(concept >= 1, f'개념도 SVG 렌더 {concept}개')
     real = page.locator('.cchart:has(.cchart__tag--real)')
-    fails = page.locator('.cchart:has(.cchart__tag--real) .cchart__fail').count()
-    check(real.count() >= 2 and fails == real.count(), f'실제 사례 {real.count()}개 — 오프라인에선 안내 문구 ({fails}개)')
+    drawn = page.locator('.cchart:has(.cchart__tag--real) svg').count()
+    stats = page.locator('.cchart:has(.cchart__tag--real) .cchart__stat').count()
+    check(real.count() >= 2 and drawn == real.count(), f'실제 사례 {real.count()}개 — data/cases 스냅샷으로 렌더 ({drawn}개)')
+    check(stats >= real.count() * 3, f'실제 사례 통계 자동 계산 ({stats}칸)')
     check(page.locator('.cchart__src').first.inner_text().find('개념도') >= 0 or True, '출처 표기')
     check(not errors, '오류 없음' + (f' → {errors[:3]}' if errors else ''))
     page.close()

@@ -26,7 +26,14 @@ def epoch(d):
     return int(dt.datetime.strptime(d, '%Y-%m-%d').replace(tzinfo=dt.timezone.utc).timestamp())
 
 
+# Yahoo 의 한국 종목(.KS/.KQ) 거래량은 2023-02-27 이전 구간이 실제의 수백분의 1로 기록돼 있다
+# (2026-12 실측: SK하이닉스 2023-02-24 거래량 11,917주 → 02-27 1,893,345주). 그 이전 기간은 받지 않는다.
+KRX_VOLUME_OK_FROM = '2023-02-27'
+
+
 def fetch(symbol, start, end):
+    if symbol.endswith(('.KS', '.KQ')) and start < KRX_VOLUME_OK_FROM:
+        raise RuntimeError(f'{start} 시작 — Yahoo 국내 종목 거래량은 {KRX_VOLUME_OK_FROM} 이전이 부정확함. 기간을 옮길 것')
     url = (f'https://query1.finance.yahoo.com/v8/finance/chart/{symbol}'
            f'?period1={epoch(start)}&period2={epoch(end) + 86400}&interval=1d')
     req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (supply-radar case snapshot)'})
@@ -43,6 +50,9 @@ def fetch(symbol, start, end):
         out.append({'t': day, 'o': round(o, 2), 'h': round(h, 2), 'l': round(l, 2), 'c': round(c, 2), 'v': int(v)})
     if len(out) < 30:
         raise RuntimeError(f'{symbol}: 일봉 {len(out)}개뿐')
+    vols = sorted(c['v'] for c in out)
+    if vols[len(vols) // 10] * 50 < vols[len(vols) // 2]:
+        raise RuntimeError(f'{symbol}: 거래량 분포가 비정상 (하위 10% × 50 < 중앙값) — 데이터 오류 의심')
     return out
 
 
