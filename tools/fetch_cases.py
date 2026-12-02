@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""전자책 실제 사례 일봉 스냅샷 받기 (Yahoo Finance → data/cases/*.json)
+
+    python3 tools/fetch_cases.py            # 원고의 실제 사례 전부
+    python3 tools/fetch_cases.py hanmi-2023 # 하나만
+
+content/ebook-full.js 의 { type: 'chart', real: { id, symbol, from, to } } 블록을 읽어
+실제 일봉을 받아 저장하고 data/cases/index.json 목록을 갱신한다.
+스냅샷이 있으면 전자책은 외부 시세 서버 없이 항상 같은 차트를 그린다 (js/candles.js loadReal).
+네트워크가 query1.finance.yahoo.com 에 닿는 곳에서 실행한다. 표준 라이브러리만 사용.
+"""
+import datetime as dt
+import json
+import re
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / 'data' / 'cases'
+SPEC_RE = re.compile(r"real: \{ id: '([^']+)', symbol: '([^']+)', name: '([^']+)', from: '([\d-]+)', to: '([\d-]+)' \}")
+
+
+def epoch(d):
+    return int(dt.datetime.strptime(d, '%Y-%m-%d').replace(tzinfo=dt.timezone.utc).timestamp())
+
+
+def fetch(symbol, start, end):
+    url = (f'https://query1.finance.yahoo.com/v8/finance/chart/{symbol}'
+           f'?period1={epoch(start)}&period2={epoch(end) + 86400}&interval=1d')
+    req = urllib.request.Request(url, headers={'User-Agent': 'Mozilla/5.0 (supply-radar case snapshot)'})
+    with urllib.request.urlopen(req, timeout=20) as res:
+        data = json.load(res)
+    r = data['chart']['result'][0]
+    q = r['indicators']['quote'][0]
+    out = []
+    for i, ts in enumerate(r['timestamp']):
+        o, h, l, c, v = q['open'][i], q['high'][i], q['low'][i], q['close'][i], q['volume'][i]
+        if None in (o, h, l, c) or not v:
+            continue
+        day = dt.datetime.fromtimestamp(ts + 9 * 3600, dt.timezone.utc).strftime('%Y-%m-%d')
+        out.append({'t': day, 'o': round(o, 2), 'h': round(h, 2), 'l': round(l, 2), 'c': round(c, 2), 'v': int(v)})
+    if len(out) < 30:
+        raise RuntimeError(f'{symbol}: 일봉 {len(out)}개뿐')
+    return out
+
+
+def main():
+    src = (ROOT / 'content' / 'ebook-full.js').read_text(encoding='utf-8')
+    specs = SPEC_RE.findall(src)
+    only = set(sys.argv[1:])
+    OUT.mkdir(parents=True, exist_ok=True)
+    index_path = OUT / 'index.json'
+    index = json.loads(index_path.read_text(encoding='utf-8')) if index_path.exists() else {'cases': []}
+    have = set(index.get('cases', []))
+    for cid, symbol, name, start, end in specs:
+        if only and cid not in only:
+            continue
+        try:
+            candles = fetch(symbol, start, end)
+        except Exception as e:  # 하나 실패해도 나머지는 계속
+            print(f'✗ {cid} ({name} {symbol}): {e}')
+            continue
+        (OUT / f'{cid}.json').write_text(json.dumps({
+            'id': cid, 'symbol': symbol, 'name': name, 'from': start, 'to': end,
+            'source': 'Yahoo Finance chart API (split-adjusted OHLCV)',
+            'fetched': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d'),
+            'candles': candles
+        }, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+        have.add(cid)
+        print(f'✓ {cid} {name} {start}~{end}: {len(candles)}봉')
+        time.sleep(1.5)
+    index['cases'] = sorted(have)
+    index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+
+
+if __name__ == '__main__':
+    main()

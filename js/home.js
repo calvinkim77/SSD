@@ -92,4 +92,92 @@
     paintPreview();
     window.addEventListener('sr:quotes', paintPreview);
   }
+
+  /* ---------- 매집봉 찾기 체험 (#challenge) ----------
+     개념도 데이터(SR.candles.scenario('accumulation'))에서 사용자가 봉을 고르고,
+     전자책 2.2절 조건 1–3 자동 판정과 비교한다. */
+  (function quiz() {
+    const el = {
+      plot: document.getElementById('quizPlot'),
+      picked: document.getElementById('quizPicked'),
+      hint: document.getElementById('quizHint'),
+      check: document.getElementById('quizCheck'),
+      reset: document.getElementById('quizReset'),
+      result: document.getElementById('quizResult')
+    };
+    if (!el.plot || !window.SR || !window.SR.candles) return;
+    const C = window.SR.candles;
+
+    const selected = new Set();
+    let revealed = false;
+    const chart = C.mount(el.plot, C.scenario('accumulation'), {
+      height: window.innerWidth < 640 ? 260 : 340,
+      ma: [5, 20],
+      showMarks: false,
+      selectable: true,
+      selected: selected,
+      onPick: function (i) {
+        if (revealed) return;
+        if (selected.has(i)) selected.delete(i); else selected.add(i);
+        paint();
+      }
+    });
+    const answers = chart.rows.map((r, i) => (r.acc ? i : -1)).filter((i) => i >= 0);
+
+    function paint() {
+      el.picked.textContent = String(selected.size);
+      el.check.disabled = selected.size === 0 || revealed;
+      chart.set({ selected: selected, showMarks: revealed });
+    }
+
+    /* 한 칸 옆을 고른 것도 정답으로 인정 (손가락 터치 오차) */
+    function nearAnswer(i) {
+      return answers.find((a) => Math.abs(a - i) <= 1);
+    }
+
+    function reveal() {
+      revealed = true;
+      const hit = new Set();
+      let wrong = 0;
+      selected.forEach((i) => {
+        const a = nearAnswer(i);
+        if (a === undefined) wrong++; else hit.add(a);
+      });
+      const lines = answers.map((i) => {
+        const r = chart.rows[i];
+        return '<li class="' + (hit.has(i) ? 'is-hit' : '') + '"><b>' + r.t + '</b>' +
+          '<span>거래량 ' + r.volRatio.toFixed(1) + '배 · 종가 위치 ' + r.closePos.toFixed(2) +
+          ' · 몸통 ' + r.body.toFixed(1) + '%</span></li>';
+      }).join('');
+      const verdict = hit.size === answers.length && wrong === 0
+        ? '완벽합니다. 데스크에서 쓰는 눈을 이미 갖고 계십니다.'
+        : hit.size >= answers.length / 2
+          ? '감은 있습니다. 놓친 봉의 숫자를 보면 기준이 선명해집니다.'
+          : '대부분 놓치셨습니다. 괜찮습니다, 처음엔 다들 장대양봉을 고릅니다.';
+      el.result.innerHTML =
+        '<div class="quiz__score"><b>' + hit.size + ' / ' + answers.length + '</b><span>정답' +
+          (wrong ? ' · 오답 ' + wrong + '개' : '') + '</span></div>' +
+        '<p class="quiz__verdict">' + verdict + '</p>' +
+        '<ul class="quiz__list">' + lines + '</ul>' +
+        '<p class="quiz__note">▲ 매집봉 = 거래량 1.7배 이상 · 종가 위치 0.7 이상 · 몸통 3.5% 이하. ' +
+          '끝의 장대양봉은 거래량이 커도 몸통이 커서 매집봉이 아닙니다. 매집이 끝나고 가격이 움직이기 시작한 봉입니다.</p>' +
+        '<a class="btn btn-primary btn-sm btn-block" href="read.html#sec-2-2-1">이 기준을 쓴 전자책 2장 무료로 읽기</a>';
+      el.result.hidden = false;
+      el.hint.hidden = true;
+      paint();
+    }
+
+    function reset() {
+      revealed = false;
+      selected.clear();
+      el.result.hidden = true;
+      el.result.innerHTML = '';
+      el.hint.hidden = false;
+      paint();
+    }
+
+    el.check.addEventListener('click', reveal);
+    el.reset.addEventListener('click', reset);
+    paint();
+  })();
 })();

@@ -64,16 +64,16 @@
         <span class="grad-text line2">숫자로 먼저 포착합니다.</span>
       </h1>
       <p class="hero__lead">
-        수급레이더는 <strong>기관·외국인·프로그램 매매</strong> 데이터를 교차 검증해
-        매집 단계를 판별하는 방법을 가르칩니다. 코스피·코스닥부터 나스닥·NYSE까지,
-        뉴스가 나오기 전에 차트에 나타나는 신호를 읽는 훈련입니다.
+        여의도 증권사 <strong>프랍 운용 데스크</strong> 출신 저자가 기관·외국인·큰손의 수급이
+        차트에 남기는 흔적을 읽는 법을 가르칩니다. 코스피·코스닥부터 나스닥·NYSE까지,
+        뉴스가 나오기 전에 거래량과 봉에 먼저 나타나는 신호를 읽는 훈련입니다.
       </p>
       <div class="hero__actions">
         <a href="courses.html" class="btn btn-primary">
           <i class="fas fa-graduation-cap"></i> 커리큘럼 보기
         </a>
-        <a href="radar.html" class="btn btn-ghost">
-          <i class="fas fa-satellite-dish"></i> 레이더 데모 체험
+        <a href="#challenge" class="btn btn-ghost">
+          <i class="fas fa-crosshairs"></i> 매집봉 찾기 체험
         </a>
       </div>
       <div class="hero__stats">
@@ -141,6 +141,95 @@
 <div class="ticker" aria-hidden="true">
   <div class="ticker__track" data-ticker></div>
 </div>
+
+<!-- ================= 매집봉 찾기 (체험) ================= -->
+<section class="section" id="challenge">
+  <div class="container">
+    <div class="sec-head reveal">
+      <span class="eyebrow">30초 체험</span>
+      <h2>이 차트에서 <span class="grad-text">매집봉</span>을 찾아보세요</h2>
+      <p>기관 트레이더는 봉 하나를 볼 때 거래량, 종가 위치, 몸통 크기를 동시에 봅니다.
+         매집봉이라고 생각하는 봉을 눌러 고른 뒤 정답을 확인하세요.</p>
+    </div>
+
+    <div class="quiz reveal" id="quiz">
+      <div class="quiz__chart cchart">
+        <div class="cchart__head">
+          <h3 class="cchart__title">어느 봉에서 누군가 조용히 사 모았을까?</h3>
+          <span class="cchart__tag">개념도 · 모식 데이터</span>
+        </div>
+        <div class="cchart__legend">
+          <span class="cchart__key cchart__key--up">양봉</span>
+          <span class="cchart__key cchart__key--down">음봉</span>
+          <span class="cchart__key cchart__key--ma5">5일선</span>
+          <span class="cchart__key cchart__key--ma20">20일선</span>
+        </div>
+        <div id="quizPlot"></div>
+      </div>
+
+      <aside class="quiz__side">
+        <div class="quiz__count"><b id="quizPicked">0</b><span>개 선택</span></div>
+        <p class="quiz__hint" id="quizHint">힌트: 아래쪽 거래량 막대가 튄 봉부터 보세요. 그중 종가가 그날 고가 쪽에서 끝났고 몸통이 작은 봉이 후보입니다.</p>
+        <div class="quiz__btns">
+          <button type="button" class="btn btn-primary btn-sm" id="quizCheck" disabled>정답 확인</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="quizReset">다시 하기</button>
+        </div>
+        <div class="quiz__result" id="quizResult" hidden></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 저자 ================= -->
+<section class="section section--panel" id="author">
+  <div class="container">
+    <div class="author">
+      <div class="author__intro reveal">
+        <span class="eyebrow">저자 소개</span>
+        <h2>여의도 프랍 데스크에서<br><span class="grad-text">기관의 수급</span>을 상대해 온 사람이 씁니다</h2>
+        <p>저자는 여의도 증권사의 <strong>프랍(자기자본) 운용</strong> 데스크 출신입니다.
+           회사 돈으로 직접 매매하며, 외국인·연기금·자산운용사 같은 기관과 큰손의 물량이
+           호가창과 체결, 그리고 하루의 봉에 어떤 흔적을 남기는지를 매일 상대해 왔습니다.</p>
+        <p>수급레이더는 그 경험을 <strong>개인 투자자도 볼 수 있는 공개 데이터만으로</strong> 재현하는 방법입니다.
+           내부 정보나 "세력 정보"가 아니라, 누구나 조회할 수 있는 거래량과 투자자별 매매 데이터를 읽는 기술입니다.</p>
+        <div class="author__tags">
+          <span class="chip chip--teal">증권사 프랍 운용</span>
+          <span class="chip">기관·외국인 수급</span>
+          <span class="chip">블록딜·프로그램 매매</span>
+          <span class="chip">리스크 관리</span>
+        </div>
+      </div>
+
+      <div class="author__eyes">
+        <h3 class="author__eyes-title">운용역의 눈으로 보면 다르게 보이는 3가지</h3>
+        <article class="author__eye reveal">
+          <span class="author__no">1</span>
+          <div>
+            <h4>기관은 한 번에 못 삽니다</h4>
+            <p>물량이 크면 가격을 올리지 않으려고 며칠에서 몇 주에 걸쳐 나눠 담습니다.
+               그래서 진짜 매집은 <em>작은 몸통과 반복되는 거래량</em>으로 남습니다.</p>
+          </div>
+        </article>
+        <article class="author__eye reveal">
+          <span class="author__no">2</span>
+          <div>
+            <h4>종가는 우연이 아닙니다</h4>
+            <p>하루 내내 매수·매도가 싸운 결과가 종가에 남습니다. 거래량이 터진 날 종가가
+               고가 쪽이면 매수 우위, 저가 쪽이면 누군가 물량을 넘긴 날입니다.</p>
+          </div>
+        </article>
+        <article class="author__eye reveal">
+          <span class="author__no">3</span>
+          <div>
+            <h4>달력이 거래량을 만듭니다</h4>
+            <p>분기말 윈도드레싱, 지수 리밸런싱, 블록딜은 매집과 무관한 거래량을 만듭니다.
+               데스크에서는 이런 날을 먼저 지우고 차트를 봅니다.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
 
 <!-- ================= PROBLEM / SOLUTION ================= -->
 <section class="section" id="about">
@@ -660,6 +749,7 @@
 <script src="js/products.js"></script>
 <script src="js/market.js"></script>
 <script src="js/live.js"></script>
+<script src="js/candles.js"></script>
 <script src="js/site.js"></script>
 <script src="js/home.js"></script>
 </body>

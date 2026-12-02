@@ -67,6 +67,7 @@
 │  ├─ stock.js           종목 상세 (캔들 커스텀 플러그인·지표·밸류에이션·동종표)
 │  ├─ lectures.js        강의 6편 데이터 + 재생 엔진 (슬라이드·자막·스크립트 동기화)
 │  ├─ ebook-content.js   전자책 미리보기 원고 (생성 파일 — 1–2장 본문 + 3–8장 목차)
+│  ├─ candles.js         공용 일봉 차트 엔진 (전자책 차트 · 홈 매집봉 찾기)
 │  ├─ reader.js          전자책 렌더러 (목차·진행률·인쇄)
 │  ├─ checkout.js        주문 폼·금액계산·쿠폰·PG 호출·주문 저장
 │  ├─ pg.js              PG 어댑터 (demo / toss / stripe)
@@ -390,6 +391,7 @@ window.SR_CONFIG = {
 | Functions 테스트 | `tools/test_functions.mjs` | CI, 로컬 수동 (Node 22+) |
 | 전자책 미리보기 생성 | `tools/build_ebook_preview.py` | 원고 수정 후 수동 (검사가 누락 감지) |
 | 사이트 주소 변경 | `tools/set_domain.py` | 도메인 바뀔 때 |
+| 실제 사례 일봉 스냅샷 | `tools/fetch_cases.py` | 사례 추가·수정 후 (Yahoo 접속 가능한 곳에서) |
 
 정적 검사 항목: IIFE/전역 누수, literal `</script>`, 스크립트 로딩 순서, 푸터 투자 고지, 수급 실데이터 오표기, 로컬 링크·전자책 앵커, 테이블 스키마 ↔ fetch body 동기화, 정적 가격 문구 ↔ products.js 일치, genspark 잔재.
 스모크 항목: 13페이지 JS 오류/404, 390px 모바일 가로 넘침, 오프라인 샘플 폴백, 전자책 미리보기 제한, 결제 위조 URL 차단, 영수증 XSS.

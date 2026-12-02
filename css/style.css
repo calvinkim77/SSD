@@ -1203,3 +1203,99 @@ label.field > span i { color: var(--red); font-style: normal; }
   .course-card__foot .btn { width: 100%; }
   .ticker__track { gap: 22px; }
 }
+
+/* ---------- 일봉 차트 (js/candles.js) — 전자책·홈 공용 ---------- */
+.cchart { margin: 22px 0 26px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-panel); padding: 16px 16px 12px; }
+.cchart__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin-bottom: 8px; }
+.cchart__title { font-size: 15px; font-weight: 700; color: var(--ink); margin: 0; }
+.cchart__tag { font-size: 11.5px; padding: 3px 9px; border-radius: 100px; border: 1px solid var(--line-strong); color: var(--muted); white-space: nowrap; }
+.cchart__tag--real { color: var(--teal); border-color: rgba(51, 229, 208, 0.4); }
+.cchart__legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.cchart__key { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.cchart__key::before { content: ''; display: inline-block; width: 12px; height: 3px; border-radius: 2px; background: var(--muted); }
+.cchart__key--up::before { width: 8px; height: 12px; background: var(--red); }
+.cchart__key--down::before { width: 8px; height: 12px; background: var(--blue); }
+.cchart__key--ma5::before { background: var(--teal); }
+.cchart__key--ma20::before { background: var(--amber); }
+.cchart__key--ma60::before { background: var(--violet); }
+.cchart__key--acc::before { width: 0; height: 0; background: none; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 9px solid var(--teal); border-radius: 0; }
+.cchart__key--dist::before { width: 0; height: 0; background: none; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 9px solid var(--amber); border-radius: 0; }
+.cchart__key--trend::before { width: 16px; height: 0; border-top: 2px dashed var(--ink-soft); background: none; }
+.cchart__plot { position: relative; width: 100%; touch-action: pan-y; user-select: none; }
+.cchart__plot svg { display: block; overflow: visible; }
+.cchart__ax { font-family: var(--font-mono); }
+.cchart__tip { position: absolute; z-index: 2; min-width: 180px; padding: 9px 11px; border-radius: 10px; background: rgba(6, 9, 15, 0.94); border: 1px solid var(--line-strong); font-size: 12px; line-height: 1.55; pointer-events: none; box-shadow: var(--shadow); }
+.cchart__tip b { display: block; color: var(--ink); font-family: var(--font-mono); font-size: 12px; margin-bottom: 3px; }
+.cchart__tip span { display: flex; justify-content: space-between; gap: 12px; color: var(--ink-soft); font-family: var(--font-mono); }
+.cchart__tip em { font-style: normal; color: var(--muted); font-family: var(--font-sans); }
+.cchart__cap { margin: 10px 0 0; font-size: 13px; color: var(--muted); line-height: 1.7; }
+.cchart__cap b { color: var(--ink-soft); }
+.cchart__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.5em, 1fr)); gap: 8px; margin-top: 10px; }
+.cchart__stat { padding: 9px 11px; border-radius: 10px; background: rgba(126, 165, 208, 0.06); }
+.cchart__stat em { display: block; font-style: normal; font-size: 11.5px; color: var(--muted); }
+.cchart__stat b { font-family: var(--font-mono); font-size: 15px; color: var(--ink); white-space: nowrap; }
+.cchart__stat b.up { color: var(--red); }
+.cchart__stat b.down { color: var(--blue); }
+.cchart__src { margin-top: 8px; font-size: 11.5px; color: var(--muted-2); }
+.cchart__fail { display: grid; place-items: center; text-align: center; height: 100%; padding: 20px; color: var(--muted); font-size: 13px; line-height: 1.7; border: 1px dashed var(--line-strong); border-radius: 12px; }
+@media (max-width: 640px) {
+  .cchart { padding: 12px 10px 10px; margin-inline: -4px; }
+  .cchart__tip { min-width: 160px; font-size: 11.5px; }
+}
+@media print {
+  .cchart { break-inside: avoid; }
+  .cchart__tip { display: none !important; }
+}
+
+/* ---------- 홈: 매집봉 찾기 체험 ---------- */
+.quiz { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.quiz__chart { margin: 0; }
+.quiz__side { position: sticky; top: calc(var(--nav-h) + 16px); padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.quiz__count { display: flex; align-items: baseline; gap: 6px; }
+.quiz__count b { font-family: var(--font-mono); font-size: 34px; color: var(--teal); line-height: 1; }
+.quiz__count span { color: var(--muted); font-size: 14px; }
+.quiz__hint { color: var(--muted); font-size: 13.5px; line-height: 1.7; margin: 12px 0 16px; }
+.quiz__btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.quiz__btns .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.quiz__result { margin-top: 16px; }
+.quiz__score { display: flex; align-items: baseline; gap: 10px; }
+.quiz__score b { font-family: var(--font-mono); font-size: 26px; color: var(--ink); }
+.quiz__score span { color: var(--muted); font-size: 13px; }
+.quiz__verdict { margin: 6px 0 10px; font-size: 14px; color: var(--ink-soft); line-height: 1.6; }
+.quiz__list { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.quiz__list li { display: grid; gap: 2px; padding: 8px 10px; border-radius: 10px; background: rgba(126, 165, 208, 0.06); border-left: 3px solid var(--muted-2); font-size: 12.5px; }
+.quiz__list li.is-hit { border-left-color: var(--teal); }
+.quiz__list b { font-family: var(--font-mono); color: var(--ink); }
+.quiz__list span { color: var(--muted); }
+.quiz__note { font-size: 12.5px; color: var(--muted); line-height: 1.7; margin: 0 0 14px; }
+@media (max-width: 900px) {
+  .quiz { grid-template-columns: minmax(0, 1fr); }
+  .quiz__side { position: static; }
+}
+
+/* ---------- 홈: 저자 ---------- */
+.author { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.author__intro h2 { margin: 14px 0 18px; }
+.author__intro p { color: var(--ink-soft); line-height: 1.85; margin: 0 0 14px; }
+.author__intro strong { color: var(--ink); }
+.author__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.author__eyes { display: grid; gap: 12px; }
+.author__eyes-title { font-size: 15px; color: var(--muted); font-weight: 600; margin: 0 0 4px; }
+.author__eye { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.author__no { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-family: var(--font-mono); font-weight: 700; color: var(--teal); background: var(--teal-dim); border: 1px solid rgba(51, 229, 208, 0.28); }
+.author__eye h4 { margin: 2px 0 6px; font-size: 16px; }
+.author__eye p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
+.author__eye em { font-style: normal; color: var(--ink-soft); }
+@media (max-width: 900px) {
+  .author { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+
+/* ---------- 전자책 상품 페이지: 저자 띠 ---------- */
+.author-strip { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; padding: 24px; border: 1px solid var(--line); border-radius: var(--radius-l); background: var(--panel); }
+.author-strip__who { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 14px; }
+.author-strip__who b { display: block; font-size: 16px; margin-bottom: 6px; }
+.author-strip__who p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+.author-strip__points { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; align-content: center; }
+.author-strip__points li { display: flex; gap: 10px; font-size: 14px; color: var(--ink-soft); line-height: 1.6; }
+.author-strip__points i { color: var(--teal); margin-top: 4px; width: 16px; text-align: center; }
+@media (max-width: 900px) { .author-strip { grid-template-columns: minmax(0, 1fr); } }

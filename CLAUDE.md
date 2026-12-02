@@ -35,6 +35,10 @@ python3 -m http.server 8000          # 수동 확인 → http://localhost:8000/i
 - 전자책 앵커: `sec-{장}-{절번호의 . 을 -}` → 3.1절 = `sec-3-3-1`.
 - 전자책 원고는 **`content/ebook-full.js` 만 고친다.** `js/ebook-content.js` 는 생성 파일
   (`python3 tools/build_ebook_preview.py`) — 1–`PREVIEW_CHAPTERS`장 본문 + 나머지 목차만 담긴다.
+- 일봉 차트는 `js/candles.js`(SR.candles) 하나로 그린다 — 전자책 `chart` 블록과 홈 `#challenge` 공용.
+  양봉 빨강(--red)·음봉 파랑(--blue). 매집봉/분산봉 판정은 전자책 2.2절 조건 1–3(`RULE`)과 같아야 한다.
+  개념도(`scenario`)는 반드시 "개념도 · 모식 데이터"로 표기. 실제 사례(`real`)는 실제 일봉만 — 수치를 지어내지 말 것.
+  실제 사례 스냅샷: `python3 tools/fetch_cases.py` (네트워크가 Yahoo 에 닿는 곳에서) → `data/cases/`.
 - `functions/` 에는 Workers 런타임 JS(ES module)만. npm 패키지 import 금지. 비공개 경로는 `_middleware.js` 에 등록.
 - 사이트 주소 변경: `python3 tools/set_domain.py https://새주소` (canonical·og:url·sitemap·robots 일괄).
 - 결제: 승인(`결제 완료`, `approved`)은 `functions/api/toss/confirm.js` 만 기록한다. 브라우저·`tables/*` 는 못 쓴다.

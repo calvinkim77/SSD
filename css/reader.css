@@ -584,3 +584,5 @@
 }
 /* 그리드 항목 기본값 min-width:auto 때문에 표·수식 최소폭이 열 전체를 밀어내던 문제 (모바일 가로 넘침) */
 .reader-main { min-width: 0; }
+.reader-cover__author { margin: 22px 0 0; font-size: 13.5px; color: var(--ink-soft); line-height: 1.75; }
+.reader-cover__author b { color: var(--teal); margin-right: 6px; }

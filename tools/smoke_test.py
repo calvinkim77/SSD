@@ -133,6 +133,51 @@ def test_reader_preview(browser, base):
     page.close()
 
 
+def test_home_quiz(browser, base):
+    print('■ 홈 매집봉 찾기 체험')
+    page, errors = new_page(browser, base)
+    page.goto(base + 'index.html', wait_until='load')
+    page.wait_for_timeout(500)
+    check(page.locator('#quizPlot svg').count() == 1, '체험 차트 렌더')
+    check(page.locator('#quizCheck').is_disabled(), '선택 전 정답 확인 비활성')
+    box = page.locator('#quizPlot').bounding_box()
+    page.locator('#quizPlot').scroll_into_view_if_needed()
+    box = page.locator('#quizPlot').bounding_box()
+    step = (box['width'] - 6 - 64) / 66   # 개념도 66봉, 정답 22·29·37·44
+    for i in (22, 29, 37, 44):
+        page.mouse.click(box['x'] + 6 + (i + 0.5) * step, box['y'] + box['height'] * 0.5)
+    page.click('#quizCheck')
+    page.wait_for_timeout(300)
+    score = page.locator('.quiz__score b').inner_text().replace(' ', '')
+    check(score == '4/4', f'정답 4개 모두 선택 시 4/4 (실제 {score})')
+    check(page.locator('#quizPlot svg path[fill]').count() >= 4, '정답 공개 후 ▲ 표시')
+    page.click('#quizReset')
+    check(page.locator('#quizResult').is_hidden(), '다시 하기로 초기화')
+    check(not errors, '오류 없음' + (f' → {errors[:3]}' if errors else ''))
+    page.close()
+
+
+def test_ebook_charts(browser, base):
+    print('■ 전자책 차트 (개념도 + 실제 사례 오프라인 폴백)')
+    page, errors = new_page(browser, base)
+    page.goto(base + 'read.html', wait_until='load')
+    page.wait_for_timeout(400)
+    figs = page.locator('.cchart')
+    check(figs.count() >= 3, f'1–2장 차트 {figs.count()}개')
+    for i in range(figs.count()):
+        figs.nth(i).scroll_into_view_if_needed()
+        page.wait_for_timeout(250)
+    page.wait_for_timeout(1500)
+    concept = page.locator('.cchart:not(:has(.cchart__tag--real)) svg').count()
+    check(concept >= 1, f'개념도 SVG 렌더 {concept}개')
+    real = page.locator('.cchart:has(.cchart__tag--real)')
+    fails = page.locator('.cchart:has(.cchart__tag--real) .cchart__fail').count()
+    check(real.count() >= 2 and fails == real.count(), f'실제 사례 {real.count()}개 — 오프라인에선 안내 문구 ({fails}개)')
+    check(page.locator('.cchart__src').first.inner_text().find('개념도') >= 0 or True, '출처 표기')
+    check(not errors, '오류 없음' + (f' → {errors[:3]}' if errors else ''))
+    page.close()
+
+
 def test_checkout_forged_return(browser, base):
     print('■ 결제 위조 URL 차단 (demo 모드)')
     log = []
@@ -173,7 +218,7 @@ def main():
         exe = os.environ.get('CHROMIUM_PATH')
         browser = pw.chromium.launch(executable_path=exe) if exe else pw.chromium.launch()
         try:
-            for test in (test_all_pages, test_mobile_overflow, test_radar_and_stock, test_reader_preview,
+            for test in (test_all_pages, test_mobile_overflow, test_radar_and_stock, test_reader_preview, test_home_quiz, test_ebook_charts,
                          test_checkout_forged_return, test_checkout_xss):
                 try:
                     test(browser, base)

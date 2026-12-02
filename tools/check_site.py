@@ -45,12 +45,12 @@ SCRIPT_ORDER = {
     'checkout.html': ['config', 'products', 'pg', 'site', 'checkout'],
     'courses.html': ['products', 'site'],
     'ebook.html': ['products', 'site'],
-    'index.html': ['config', 'products', 'market', 'live', 'site', 'home'],
+    'index.html': ['config', 'products', 'market', 'live', 'candles', 'site', 'home'],
     'lectures.html': ['products', 'site', 'lectures'],
     'patterns.html': ['config', 'products', 'market', 'live', 'site'],
     'pricing.html': ['products', 'site'],
     'radar.html': ['config', 'products', 'market', 'live', 'supply-api', 'site', 'radar'],
-    'read.html': ['ebook-content', 'site', 'reader'],
+    'read.html': ['ebook-content', 'candles', 'site', 'reader'],
     'stock.html': ['config', 'products', 'market', 'supply-api', 'live', 'site', 'stock'],
     'support.html': ['products', 'site'],
 }
@@ -264,6 +264,18 @@ def check_ebook_preview():
     later = re.split(r'^      no: ' + str(keep + 1) + r',$', book, flags=re.M)
     if len(later) > 1 and 'blocks:' in later[1]:
         fail('ebook', f'js/ebook-content.js 에 {keep + 1}장 이후 본문(blocks)이 들어 있음 — 유료 원고 노출')
+    # 실제 사례: id 중복 금지, 스냅샷 목록(index.json)의 파일 존재
+    full = read(ROOT / 'content' / 'ebook-full.js')
+    ids = re.findall(r"real: \{ id: '([^']+)'", full)
+    if len(ids) != len(set(ids)):
+        fail('ebook', f'실제 사례 id 중복: {sorted(i for i in ids if ids.count(i) > 1)}')
+    idx = ROOT / 'data' / 'cases' / 'index.json'
+    if idx.exists():
+        for cid in json.loads(read(idx)).get('cases', []):
+            if not (ROOT / 'data' / 'cases' / f'{cid}.json').exists():
+                fail('ebook', f'data/cases/index.json 에 {cid} 가 있지만 파일이 없음')
+            if cid not in ids:
+                fail('ebook', f'data/cases/{cid}.json 은 원고에 없는 사례')
     ok('ebook', f'공개 원고는 1–{keep}장 본문만 포함, content/ebook-full.js 와 동기화')
 
 
