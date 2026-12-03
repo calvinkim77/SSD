@@ -15,7 +15,9 @@
     indicatorTable: document.getElementById('indicatorTable'),
     compareTable: document.getElementById('compareTable'),
     quiz: document.getElementById('basicsQuiz'),
-    quizScore: document.getElementById('quizScore')
+    quizScore: document.getElementById('quizScore'),
+    flowStudy: document.getElementById('flowStudy'),
+    studyRefs: Array.from(document.querySelectorAll('[data-study]'))
   };
   if (!el.charts.length || !window.SR || !window.SR.candles) return;
   const C = window.SR.candles;
@@ -26,7 +28,12 @@
     sec: { real: { id: 'sec-2024', symbol: '005930.KS', name: '삼성전자', from: '2024-03-04', to: '2024-11-29' } },
     smci: { real: { id: 'smci-2024', symbol: 'SMCI', name: '슈퍼마이크로', from: '2024-01-02', to: '2024-11-29' } },
     hdhe: { real: { id: 'hdhe-2023', symbol: '267260.KS', name: 'HD현대일렉트릭', from: '2023-03-02', to: '2024-03-29' } },
-    hynix: { real: { id: 'skhynix-2023', symbol: '000660.KS', name: 'SK하이닉스', from: '2023-03-02', to: '2024-02-29' } }
+    hynix: { real: { id: 'skhynix-2023', symbol: '000660.KS', name: 'SK하이닉스', from: '2023-03-02', to: '2024-02-29' } },
+    /* 7강 — 투자자별 순매수(매일경제 증권센터)가 함께 들어 있는 스냅샷 */
+    naver25: { real: { id: 'naver-2025', symbol: '035420.KS', name: 'NAVER', from: '2025-01-02', to: '2025-07-31' } },
+    hynix25: { real: { id: 'skhynix-2025', symbol: '000660.KS', name: 'SK하이닉스', from: '2025-03-04', to: '2025-09-30' } },
+    rotem26: { real: { id: 'rotem-2026', symbol: '064350.KS', name: '현대로템', from: '2026-02-02', to: '2026-09-30' } },
+    sec26: { real: { id: 'sec-2026', symbol: '005930.KS', name: '삼성전자', from: '2025-12-01', to: '2026-11-27' } }
   };
 
   /* ---------- 차트별 표시 설정 ---------- */
@@ -42,7 +49,15 @@
     'l3-smci': { c: 'smci', ma: [60], trend: ['2024-03-08', '2024-11-29'], showMarks: false,
       notes: [{ t: '2024-03-08', text: '고점' }, { t: '2024-08-28', text: '−19.0%', below: true }, { t: '2024-10-30', text: '감사인 사임 공시', below: true }] },
     'l4-hynix': { c: 'hynix', ma: [20, 60], showMarks: true,
-      notes: [{ t: '2023-03-17', text: '첫 매집봉', below: true }] }
+      notes: [{ t: '2023-03-17', text: '첫 매집봉', below: true }] },
+    'l7-naver': { c: 'naver25', ma: [20, 60], showMarks: true, flows: true,
+      notes: [{ t: '2025-04-09', text: '저점 176,200', below: true }, { t: '2025-06-23', text: '고점 295,000' }] },
+    'l7-hynix': { c: 'hynix25', ma: [20, 60], showMarks: true, flows: true,
+      notes: [{ t: '2025-04-09', text: '4월 외국인 −2.6조 · 저점', below: true }, { t: '2025-06-26', text: '5~6월 외국인 +2.9조' }] },
+    'l7-rotem': { c: 'rotem26', ma: [20, 60], showMarks: true, flows: true,
+      notes: [{ t: '2026-04-30', text: '고점 282,000' }, { t: '2026-09-29', text: '외국인 순매수 중 −61%', below: true }] },
+    'l7-sec': { c: 'sec26', ma: [20, 60], showMarks: true, flows: true,
+      notes: [{ t: '2026-06-19', text: '고점 374,500' }, { t: '2026-11-27', text: '−52%', below: true }] }
   };
 
   /* ---------- 데이터 ---------- */
@@ -69,8 +84,8 @@
     plot.textContent = '';
     candlesOf(v.c).then((candles) => {
       mounted[id] = C.mount(plot, slice(candles, v.range), {
-        height: height, ma: v.ma.slice(), cross: v.cross, trend: v.trend || false,
-        showMarks: v.showMarks, notes: v.notes
+        height: v.flows ? height + 90 : height, ma: v.ma.slice(), cross: v.cross, trend: v.trend || false,
+        showMarks: v.showMarks, notes: v.notes, flows: v.flows ? (candles.flows || null) : null
       });
     }).catch(() => {
       const box = document.createElement('div');
@@ -188,7 +203,40 @@
     });
   }
 
-  /* ---------- 7강: 연습문제 ---------- */
+  /* ---------- 7강: 수급 검증 통계 (data/study/flow-study.json — tools/flow_study.py 가 생성) ---------- */
+  if (el.flowStudy || el.studyRefs.length) {
+    fetch('data/study/flow-study.json').then((r) => r.json()).then((st) => {
+      const byKey = {};
+      st.groups.forEach((g) => { byKey[g.key] = g; });
+      const pct = (v) => (v == null ? '—' : (v >= 0 ? '+' : '') + v.toFixed(2) + '%');
+      if (el.flowStudy) {
+        const tbody = el.flowStudy.querySelector('tbody');
+        tbody.textContent = '';
+        st.groups.forEach((g) => {
+          const tr = document.createElement('tr');
+          if (g.key === 'all') tr.className = 'is-base';
+          if (g.key === 'acc_both_buy' || g.key === 'dist_smart_sell') tr.className = 'is-key';
+          cell(tr, g.label);
+          cell(tr, g.n.toLocaleString('ko-KR'), 'num');
+          cell(tr, pct(g.avg), 'num ' + (g.avg > byKey.all.avg ? 'up' : 'down'));
+          cell(tr, g.win == null ? '—' : g.win + '%', 'num');
+          tbody.appendChild(tr);
+        });
+        const cap = el.flowStudy.querySelector('caption');
+        if (cap) cap.textContent = '국장 ' + st.stocks.length + '종목 · ' + st.period[0] + ' ~ ' + st.period[1] +
+          ' · 신호 다음 ' + st.horizon + '거래일 수익률 · ' + st.generated + ' 산출';
+      }
+      /* 본문 안의 숫자: <b data-study="acc_both_buy.avg"> */
+      el.studyRefs.forEach((node) => {
+        const [key, field] = node.dataset.study.split('.');
+        const g = byKey[key];
+        if (!g) return;
+        node.textContent = field === 'avg' ? pct(g.avg) : field === 'win' ? g.win + '%' : field === 'n' ? g.n.toLocaleString('ko-KR') + '건' : '';
+      });
+    }).catch(() => { /* 표는 비워 둔다 */ });
+  }
+
+  /* ---------- 8강: 연습문제 ---------- */
   if (el.quiz) {
     const items = Array.from(el.quiz.querySelectorAll('.bq'));
     let right = 0, answered = 0;

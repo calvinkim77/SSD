@@ -193,7 +193,10 @@
       if ((await snapshots()).has(spec.id)) {
         try {
           const snap = JSON.parse(await fetchText('data/cases/' + spec.id + '.json', 6000));
-          if (Array.isArray(snap.candles) && snap.candles.length >= 30) return snap.candles;
+          if (Array.isArray(snap.candles) && snap.candles.length >= 30) {
+            if (snap.flows) snap.candles.flows = snap.flows;   /* 투자자별 순매수 (있을 때만) */
+            return snap.candles;
+          }
         } catch (e) { /* 실시간으로 */ }
       }
       /* 2) 실시간: js/live.js 와 같은 프록시 체인 */
@@ -253,6 +256,25 @@
   function mount(host, candles, opts) {
     opts = Object.assign({ height: 340, ma: [5, 20, 60], trend: false, showMarks: true, labels: true }, opts || {});
     const rows = analyze(candles);
+    /* 투자자별 순매수 (opts.flows = { 'YYYY-MM-DD': [개인, 외국인, 기관계, …] }, 단위 주)
+       → 억원 환산(그날 종가) + 기간 누적. 조건 5: 그날 외국인 또는 기관 순매수면 flowOk */
+    const flowCols = { ind: 0, frn: 1, inst: 2 };
+    let flowSeries = null;
+    if (opts.flows === true) opts.flows = candles.flows || null;   /* 스냅샷에 들어 있는 수급 사용 */
+    if (opts.flows) {
+      let cf = 0, ci = 0, have = 0;
+      flowSeries = rows.map((r) => {
+        const f = opts.flows[r.t];
+        if (!f) return { cf: cf, ci: ci, has: false };
+        have++;
+        const won = (sh) => sh * r.c / 1e8;
+        r.frn = won(f[flowCols.frn]); r.inst = won(f[flowCols.inst]); r.ind = won(f[flowCols.ind]);
+        r.flowOk = f[flowCols.frn] > 0 || f[flowCols.inst] > 0;
+        cf += r.frn; ci += r.inst;
+        return { cf: cf, ci: ci, has: true };
+      });
+      if (!have) flowSeries = null;
+    }
     const maColors = { 5: css('--teal', '#33E5D0'), 20: css('--amber', '#FFB020'), 60: css('--violet', '#9B7BFF'), 120: css('--muted', '#8AA0B8') };
     const closes = rows.map((r) => r.c);
     const maCache = {};
@@ -297,8 +319,9 @@
       const n = rows.length;
       const pad = { l: 6, r: W < 480 ? 52 : 64, t: 12, b: 22 };
       const innerH = H - pad.t - pad.b;
-      const ph = innerH * 0.72;
-      const vh = innerH - ph - 10;
+      const fh = flowSeries ? innerH * 0.26 : 0;          /* 수급 패널 높이 */
+      const ph = (innerH - fh) * 0.74;
+      const vh = innerH - fh - ph - 10 - (fh ? 12 : 0);
       const step = (W - pad.l - pad.r) / n;
       const bw = Math.max(1.2, Math.min(14, step * 0.64));
       let lo = Infinity, hi = -Infinity;
@@ -377,7 +400,9 @@
         rows.forEach((r, i) => {
           if (r.acc) {
             const yy = y(r.l) + 9;
-            svg.appendChild(el('path', { d: 'M' + x(i) + ' ' + (yy - 5) + 'l5 8h-10z', fill: ACC }));
+            const hollow = flowSeries && r.flowOk === false;
+            svg.appendChild(el('path', { d: 'M' + x(i) + ' ' + (yy - 5) + 'l5 8h-10z',
+              fill: hollow ? 'none' : ACC, stroke: ACC, 'stroke-width': hollow ? 1.4 : 0 }));
           } else if (r.dist) {
             const yy = y(r.h) - 9;
             svg.appendChild(el('path', { d: 'M' + x(i) + ' ' + (yy + 5) + 'l5 -8h-10z', fill: DIST }));
@@ -406,6 +431,26 @@
         svg.appendChild(el('text', { x: tx, y: yText, fill: css('--ink', '#E9F1F9'), 'font-size': 12, 'font-weight': 600,
           'text-anchor': 'middle', class: 'cchart__note' }, nt.text));
       });
+      /* 수급 패널: 외국인·기관 누적 순매수 (억원) */
+      if (flowSeries) {
+        const fy0 = vy0 + 12;
+        const vals = flowSeries.flatMap((p) => [p.cf, p.ci]).concat([0]);
+        let fmin = Math.min.apply(null, vals), fmax = Math.max.apply(null, vals);
+        if (fmax - fmin < 1) { fmax += 1; fmin -= 1; }
+        const fy = (v) => fy0 + (fmax - v) / (fmax - fmin) * fh;
+        svg.appendChild(el('line', { x1: pad.l, x2: W - pad.r, y1: fy(0), y2: fy(0), stroke: GRID }));
+        svg.appendChild(el('line', { x1: pad.l, x2: W - pad.r, y1: fy0 - 6, y2: fy0 - 6, stroke: GRID }));
+        [['cf', css('--teal', '#33E5D0')], ['ci', css('--violet', '#9B7BFF')]].forEach(([k, col]) => {
+          let d = '';
+          flowSeries.forEach((p, i) => { d += (d ? 'L' : 'M') + x(i).toFixed(1) + ' ' + fy(p[k]).toFixed(1); });
+          svg.appendChild(el('path', { d: d, fill: 'none', stroke: col, 'stroke-width': 1.6 }));
+        });
+        const last = flowSeries[flowSeries.length - 1];
+        const fmt = (v) => (v >= 0 ? '+' : '') + Math.round(v).toLocaleString('ko-KR') + '억';
+        svg.appendChild(el('text', { x: W - pad.r + 6, y: fy(last.cf) + 4, fill: css('--teal', '#33E5D0'), 'font-size': 11, class: 'cchart__ax' }, fmt(last.cf)));
+        svg.appendChild(el('text', { x: W - pad.r + 6, y: fy(last.ci) + (Math.abs(fy(last.ci) - fy(last.cf)) < 12 ? 16 : 4), fill: css('--violet', '#9B7BFF'), 'font-size': 11, class: 'cchart__ax' }, fmt(last.ci)));
+        svg.appendChild(el('text', { x: pad.l + 2, y: fy0 + 6, fill: AX, 'font-size': 11, class: 'cchart__ax' }, '누적 순매수'));
+      }
       /* 커서 */
       const cursor = el('line', { x1: 0, x2: 0, y1: pad.t, y2: pad.t + innerH, stroke: AX, 'stroke-width': 1, opacity: 0 });
       svg.appendChild(cursor);
@@ -425,7 +470,7 @@
     function showTip(i, evt) {
       if (i < 0) { tip.hidden = true; if (geo) geo.cursor.setAttribute('opacity', 0); return; }
       const r = rows[i];
-      const verdict = !opts.showMarks ? '' : r.acc ? '매집봉 ▲' : r.dist ? '분산봉 ▼' : '';
+      const verdict = !opts.showMarks ? '' : r.acc ? (r.flowOk === false ? '매집봉 △ (수급 미확인)' : '매집봉 ▲') : r.dist ? '분산봉 ▼' : '';
       tip.replaceChildren();
       const head = document.createElement('b');
       head.textContent = r.t + (verdict ? '  ·  ' + verdict : '');
@@ -435,7 +480,10 @@
         ['고가 / 저가', fmtPrice(r.h) + ' / ' + fmtPrice(r.l)],
         ['거래량', fmtVol(r.v) + (r.volRatio ? ' (' + r.volRatio.toFixed(2) + '배)' : '')],
         ['종가 위치 · 몸통', r.closePos.toFixed(2) + ' · ' + r.body.toFixed(1) + '%']
-      ].forEach((kv) => {
+      ].concat(r.frn == null ? [] : [
+        ['외국인 · 기관', (r.frn >= 0 ? '+' : '') + r.frn.toFixed(0) + '억 · ' + (r.inst >= 0 ? '+' : '') + r.inst.toFixed(0) + '억'],
+        ['개인', (r.ind >= 0 ? '+' : '') + r.ind.toFixed(0) + '억']
+      ]).forEach((kv) => {
         const line = document.createElement('span');
         const k = document.createElement('em');
         k.textContent = kv[0];

@@ -19,6 +19,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / 'data' / 'cases'
+FLOWS = ROOT / 'research' / 'flows'
 SPEC_RE = re.compile(r"real: \{ id: '([^']+)', symbol: '([^']+)', name: '([^']+)', from: '([\d-]+)', to: '([\d-]+)' \}")
 
 
@@ -74,14 +75,23 @@ def main():
         except Exception as e:  # 하나 실패해도 나머지는 계속
             print(f'✗ {cid} ({name} {symbol}): {e}')
             continue
-        (OUT / f'{cid}.json').write_text(json.dumps({
+        snap = {
             'id': cid, 'symbol': symbol, 'name': name, 'from': start, 'to': end,
             'source': 'Yahoo Finance chart API (split-adjusted OHLCV)',
             'fetched': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%d'),
             'candles': candles
-        }, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+        }
+        # 국내 종목: research/flows 의 투자자별 순매수 중 이 구간만 [개인, 외국인, 기관계] (단위 주)
+        flows_path = FLOWS / f'{symbol.split(".")[0]}.json'
+        if flows_path.exists():
+            days = json.loads(flows_path.read_text(encoding='utf-8'))['days']
+            part = {c['t']: days[c['t']][:3] for c in candles if c['t'] in days}
+            if part:
+                snap['flows'] = part
+                snap['flows_source'] = '매일경제 증권센터 투자자별매매동향 (개인·외국인·기관계, 단위 주)'
+        (OUT / f'{cid}.json').write_text(json.dumps(snap, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
         have.add(cid)
-        print(f'✓ {cid} {name} {start}~{end}: {len(candles)}봉')
+        print(f'✓ {cid} {name} {start}~{end}: {len(candles)}봉' + (f' · 수급 {len(snap["flows"])}일' if 'flows' in snap else ''))
         time.sleep(1.5)
     index['cases'] = sorted(have)
     index_path.write_text(json.dumps(index, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

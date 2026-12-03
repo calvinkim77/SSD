@@ -42,6 +42,10 @@ python3 -m http.server 8000          # 수동 확인 → http://localhost:8000/i
   실제 사례 정의(`real: { id, symbol, name, from, to }`)는 원고·`js/basics.js`·`js/home.js` 에 한 줄로 쓴다(도구가 읽음).
   Yahoo 국내 종목 거래량은 2023-02-27 이전이 부정확 — 그 이전 기간은 쓰지 않는다(도구가 거부).
   해설 문구의 숫자는 반드시 스냅샷에서 계산해 확인한 값만 쓴다(날짜·등락률·거래량 배수).
+- 외국인·기관 실제 순매수: `python3 tools/fetch_flows.py 코드…` (매일경제 증권센터 공개 페이지, 2024-12 이후만, 요청 간 3초)
+  → `research/flows/` (원천 전체 · 비공개 · 배포 차단). 사례 스냅샷(`fetch_cases.py`)에는 그 구간의 [개인, 외국인, 기관계]만 들어간다.
+  통계: `python3 tools/flow_study.py` → `data/study/flow-study.json` (기초 강의 7강·전자책 2.2 가 읽음, 숫자 불일치는 검사가 잡음).
+  네이버(robots 금지)·다음(직접 접근 차단)은 쓰지 않는다. 접속 방식을 위장해 차단을 우회하지 않는다.
 - 톤: 여의도 프랍 데스크 출신 저자의 "내부자 시선"으로 몰입감 있게 쓰되, 실존 기업·인물을 근거 없이
   작전·불법으로 단정하지 않는다. 사례는 공개된 사건(수사·기소·공시)과 실제 데이터만.
 - `functions/` 에는 Workers 런타임 JS(ES module)만. npm 패키지 import 금지. 비공개 경로는 `_middleware.js` 에 등록.

@@ -202,7 +202,7 @@ console.log('■ _middleware (비공개 경로 차단)');
 {
   const M = (p) => call(middleware, 'GET', p);
   for (const p of ['/content/ebook-full.js', '/docs/BACKEND.md', '/tools/check_site.py', '/migrations/0001_init.sql',
-    '/CLAUDE.md', '/.github/workflows/ci.yml', '/%63ontent/ebook-full.js', '//content/ebook-full.js', '/functions/api/yahoo.js']) {
+    '/CLAUDE.md', '/.github/workflows/ci.yml', '/research/flows/000660.json', '/%63ontent/ebook-full.js', '//content/ebook-full.js', '/functions/api/yahoo.js']) {
     const r = await M(p);
     check(r.status === 404, '차단: ' + p);
   }

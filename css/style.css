@@ -1397,3 +1397,10 @@ label.field > span i { color: var(--red); font-style: normal; }
 @media (prefers-reduced-motion: reduce) { .redact { transition: none; } }
 /* 한글 제목·리드가 단어 중간에서 끊기지 않게 */
 .hero h1, .hero__lead, .sec-head h2, .sec-head p, .page-hero h1, .page-hero p { word-break: keep-all; }
+.cchart__key--frn::before { background: var(--teal); height: 2px; width: 16px; }
+.cchart__key--inst::before { background: var(--violet); height: 2px; width: 16px; }
+.cchart__key--hollow::before { width: 0; height: 0; background: none; border-radius: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 9px solid var(--muted-2); }
+/* 7강 수급 검증 표 */
+.study-table tr.is-base td { color: var(--muted); }
+.study-table tr.is-key td:first-child { color: var(--ink); font-weight: 700; }
+.study-table tr.is-key { background: rgba(51, 229, 208, 0.06); }

@@ -48,7 +48,7 @@
 <div class="page-hero">
   <div class="container">
     <div class="breadcrumb"><a href="index.html">HOME</a> / BASICS</div>
-    <span class="eyebrow">무료 기초 강의 · 7강</span>
+    <span class="eyebrow">무료 기초 강의 · 8강</span>
     <h1>여의도 신입이 첫 주에 배우는 <span class="grad-text">차트의 문법</span></h1>
     <p>증권사 트레이딩 데스크에 들어오면 첫 주에 봉 하나, 선 하나 읽는 법부터 다시 배웁니다.
        같은 차트를 보고도 기관은 사고 개인은 파는 이유가 여기서 갈립니다.
@@ -60,7 +60,8 @@
       <a href="#l4"><b>4</b> 거래량</a>
       <a href="#l5"><b>5</b> 보조지표</a>
       <a href="#l6"><b>6</b> 네 가지 결말</a>
-      <a href="#l7"><b>7</b> 연습문제</a>
+      <a href="#l7"><b>7</b> 외국인·기관 검증</a>
+      <a href="#l8"><b>8</b> 연습문제</a>
     </nav>
   </div>
 </div>
@@ -304,11 +305,77 @@
   </div>
 </section>
 
-<!-- ===== 7강 ===== -->
+<!-- ===== 7강: 수급 주체 실데이터 ===== -->
 <section class="section lesson" id="l7">
+  <div class="container lesson__grid">
+    <div class="lesson__text">
+      <span class="lesson__no">LESSON 07</span>
+      <h2>외국인·기관은 정말 맞는가 — <span class="grad-text">2년치 실데이터로 검증</span></h2>
+      <p>여의도에서 아침마다 가장 먼저 보는 숫자는 전일 외국인·기관 순매수입니다. 그런데 정말 그들을 따라가면 될까요?
+         말로 하지 않고 직접 계산했습니다. 국장 24종목의 <b>2025년 1월~2026년 11월 일별 투자자별 순매수</b>(매일경제 증권센터)를
+         실제 일봉과 붙이고, 이 사이트의 매집봉·분산봉 기준을 그대로 적용한 뒤 <b>신호 다음 20거래일 수익률</b>을 셌습니다.</p>
+    </div>
+    <div class="lesson__wide">
+      <div class="table-wrap">
+        <div class="table-scroll">
+          <table class="data study-table" id="flowStudy">
+            <caption class="lesson__cap">불러오는 중…</caption>
+            <thead><tr><th>조건</th><th class="num">건수</th><th class="num">20거래일 뒤 평균</th><th class="num">상승 확률</th></tr></thead>
+            <tbody><tr><td colspan="4">계산 결과를 불러오는 중…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="grid grid-2 lesson__takeaways">
+        <article class="card"><h3>맞았던 것</h3><p>매집봉이 나온 날 외국인과 기관이 <b>모두</b> 순매수였던 경우(<b data-study="acc_both_buy.n">—</b>)는
+          20거래일 뒤 평균 <b data-study="acc_both_buy.avg">—</b>, 오른 비율 <b data-study="acc_both_buy.win">—</b>로, 아무 날이나 고른 기준선
+          (<b data-study="all.avg">—</b>, <b data-study="all.win">—</b>)보다 뚜렷이 좋았습니다. 반대로 분산봉에 외국인·기관이 순매도였던 날은
+          <b data-study="dist_smart_sell.avg">—</b>로 기준선보다 낮았습니다. 책의 조건 5가 왜 있는지 숫자가 보여줍니다.</p></article>
+        <article class="card"><h3>조심해서 읽을 것</h3><p>이 기간은 국장이 크게 오른 강세장이라 기준선 자체가 높습니다. 평균은 소수의 큰 상승에 끌려가고,
+          상승 확률은 50~60%대입니다. 건수가 적은 줄은 우연의 영향이 큽니다. 무엇보다 이것은 <b>지난 데이터의 사후 통계</b>이지
+          미래 수익의 약속이 아닙니다. 아래 네 사례 중 두 개는 이 통계와 반대로 움직였습니다.</p></article>
+      </div>
+      <figure class="cchart" data-basics-chart="l7-naver">
+        <div class="cchart__head"><h3 class="cchart__title">사례 A — NAVER 2025.01~07: 바닥에서 사고, 꼭대기에서 넘겼다</h3><span class="cchart__tag cchart__tag--real">실제 일봉 + 실제 수급</span></div>
+        <div class="cchart__legend"><span class="cchart__key cchart__key--up">양봉</span><span class="cchart__key cchart__key--down">음봉</span><span class="cchart__key cchart__key--ma20">20일선</span><span class="cchart__key cchart__key--ma60">60일선</span><span class="cchart__key cchart__key--acc">매집봉(수급 확인)</span><span class="cchart__key cchart__key--hollow">매집봉(수급 미확인)</span><span class="cchart__key cchart__key--dist">분산봉</span><span class="cchart__key cchart__key--frn">외국인 누적</span><span class="cchart__key cchart__key--inst">기관 누적</span></div>
+        <div class="cchart__plot" data-plot></div>
+        <figcaption class="cchart__cap">1~2월 외국인이 <b>+5,331억</b>을 순매수하는 동안 개인은 <b>−5,441억</b>을 팔았고, 주가는 거의 제자리였습니다(+6.8%). 4월 9일 저점 176,200원을 지나 6월 23일 장중 295,000원까지 오른 그 6~7월, 외국인은 <b>−1조 7,573억</b>을 순매도했고 그 물량은 개인이 <b>+1조 6,589억</b>으로 받았습니다. 아래 청록 선(외국인 누적)이 오르다 꺾이는 모양이 그 이동입니다.</figcaption>
+        <div class="cchart__src">자료: 일봉 Yahoo Finance · 투자자별 순매수 매일경제 증권센터(주식 수 × 당일 종가로 억원 환산) · 아래 선은 구간 시작일부터의 누적</div>
+      </figure>
+      <figure class="cchart" data-basics-chart="l7-hynix">
+        <div class="cchart__head"><h3 class="cchart__title">사례 B — SK하이닉스 2025.03~09: 개인이 던진 물량을 외국인이 되사 갔다</h3><span class="cchart__tag cchart__tag--real">실제 일봉 + 실제 수급</span></div>
+        <div class="cchart__legend"><span class="cchart__key cchart__key--up">양봉</span><span class="cchart__key cchart__key--down">음봉</span><span class="cchart__key cchart__key--ma20">20일선</span><span class="cchart__key cchart__key--ma60">60일선</span><span class="cchart__key cchart__key--acc">매집봉(수급 확인)</span><span class="cchart__key cchart__key--hollow">매집봉(수급 미확인)</span><span class="cchart__key cchart__key--dist">분산봉</span><span class="cchart__key cchart__key--frn">외국인 누적</span><span class="cchart__key cchart__key--inst">기관 누적</span></div>
+        <div class="cchart__plot" data-plot></div>
+        <figcaption class="cchart__cap">4월 외국인은 <b>−2조 6,160억</b>을 던졌고(4월 9일 저점 162,700원) 개인이 <b>+1조 8,333억</b>을 받았습니다. 그런데 5~6월 외국인이 <b>+2조 9,445억</b>을 되사는 동안 주가는 5월 초 186,000원에서 6월 말 292,000원(+57%)이 됐고, 같은 두 달 개인은 <b>−2조 5,541억</b>을 팔았습니다. 9월 말 347,500원, 기간 전체 +86.7%. 외국인 누적 선이 바닥을 찍고 돌아서는 지점이 추세의 출발점이었습니다.</figcaption>
+        <div class="cchart__src">자료: 일봉 Yahoo Finance · 투자자별 순매수 매일경제 증권센터(주식 수 × 당일 종가로 억원 환산) · 아래 선은 구간 시작일부터의 누적</div>
+      </figure>
+      <figure class="cchart" data-basics-chart="l7-rotem">
+        <div class="cchart__head"><h3 class="cchart__title">사례 C (반례) — 현대로템 2026.02~09: 외국인이 사는데도 반토막</h3><span class="cchart__tag cchart__tag--real">실제 일봉 + 실제 수급</span></div>
+        <div class="cchart__legend"><span class="cchart__key cchart__key--up">양봉</span><span class="cchart__key cchart__key--down">음봉</span><span class="cchart__key cchart__key--ma20">20일선</span><span class="cchart__key cchart__key--ma60">60일선</span><span class="cchart__key cchart__key--acc">매집봉(수급 확인)</span><span class="cchart__key cchart__key--hollow">매집봉(수급 미확인)</span><span class="cchart__key cchart__key--dist">분산봉</span><span class="cchart__key cchart__key--frn">외국인 누적</span><span class="cchart__key cchart__key--inst">기관 누적</span></div>
+        <div class="cchart__plot" data-plot></div>
+        <figcaption class="cchart__cap">이 기간 외국인은 8개월 중 6개월을 순매수해 합계 <b>+1조 1,680억</b>을 샀습니다. 그런데 주가는 4월 30일 장중 282,000원에서 9월 29일 110,700원까지 <b>−61%</b>. 같은 기간 기관은 <b>−5,964억</b>을 팔았습니다. 한 주체의 매수만 보고 버티면 안 되는 이유입니다. 고점 2주 뒤인 5월 14일 종가가 60일선 아래(212,500원)로 내려갔고, 그 뒤로도 외국인은 계속 샀지만 주가는 거기서 다시 절반 가까이 빠졌습니다. 외국인 매수보다 추세 이탈(2강)을 먼저 따랐어야 했던 사례입니다.</figcaption>
+        <div class="cchart__src">자료: 일봉 Yahoo Finance · 투자자별 순매수 매일경제 증권센터(주식 수 × 당일 종가로 억원 환산) · 아래 선은 구간 시작일부터의 누적</div>
+      </figure>
+      <figure class="cchart" data-basics-chart="l7-sec">
+        <div class="cchart__head"><h3 class="cchart__title">사례 D — 삼성전자 2025.12~2026.11: 외국인이 89조를 판 랠리</h3><span class="cchart__tag cchart__tag--real">실제 일봉 + 실제 수급</span></div>
+        <div class="cchart__legend"><span class="cchart__key cchart__key--up">양봉</span><span class="cchart__key cchart__key--down">음봉</span><span class="cchart__key cchart__key--ma20">20일선</span><span class="cchart__key cchart__key--ma60">60일선</span><span class="cchart__key cchart__key--acc">매집봉(수급 확인)</span><span class="cchart__key cchart__key--hollow">매집봉(수급 미확인)</span><span class="cchart__key cchart__key--dist">분산봉</span><span class="cchart__key cchart__key--frn">외국인 누적</span><span class="cchart__key cchart__key--inst">기관 누적</span></div>
+        <div class="cchart__plot" data-plot></div>
+        <figcaption class="cchart__cap">12개월 동안 외국인은 <b>−89조 3,515억</b>을 순매도했고, 개인이 <b>+45조 3,243억</b>, 기관이 <b>+13조 9,737억</b>을 샀습니다. 주가는 100,800원에서 2026년 6월 19일 장중 374,500원(약 3.7배)까지 올랐다가 11월 27일 179,100원으로, 고점 대비 <b>−52%</b>가 됐습니다. 하락한 7~11월에도 외국인은 −18조 3,425억을 더 팔았습니다. "외국인이 팔면 바로 떨어진다"도, "개인이 이끄는 랠리는 못 오른다"도 틀렸습니다. 다만 12개월 중 10개월 동안 가장 큰 손이 반대편에 서 있었다는 것, 그리고 꺾인 뒤에도 그 매도가 멈추지 않았다는 것은 데이터에 남아 있습니다.</figcaption>
+        <div class="cchart__src">자료: 일봉 Yahoo Finance · 투자자별 순매수 매일경제 증권센터(주식 수 × 당일 종가로 억원 환산) · 아래 선은 구간 시작일부터의 누적</div>
+      </figure>
+      <div class="callout-box">
+        <b>데스크의 결론: 한 줄로 판단하지 않는다</b>
+        외국인 순매수 하나, 매집봉 하나, 60일선 하나로는 네 사례를 모두 맞힐 수 없습니다. 맞힌 경우는 늘 세 가지가 함께였습니다.
+        <b>거래량을 실은 봉(4강) · 그 봉을 산 주체(7강) · 무너지지 않은 추세(2·3강)</b>. 이 셋이 어긋나기 시작하면 비중을 줄이는 것이 데스크의 규칙입니다.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 8강: 연습문제 ===== -->
+<section class="section section--panel lesson" id="l8">
   <div class="container">
     <div class="sec-head">
-      <span class="lesson__no">LESSON 07</span>
+      <span class="lesson__no">LESSON 08</span>
       <h2>연습문제 — <span class="grad-text">데스크 입문 테스트</span></h2>
       <p>답을 누르면 바로 채점과 해설이 나옵니다. 점수: <b class="mono" id="quizScore">0 / 7</b></p>
     </div>
@@ -405,7 +472,7 @@
     </div>
     <div class="footer-bottom">
       <span>© <span data-year>2026</span> 수급레이더 Supply Radar. All rights reserved.</span>
-      <span class="mono">BASICS · 7 LESSONS · REAL CHARTS</span>
+      <span class="mono">BASICS · 8 LESSONS · REAL CHARTS · REAL FLOWS</span>
     </div>
   </div>
 </footer>

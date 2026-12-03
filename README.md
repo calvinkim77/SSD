@@ -394,6 +394,8 @@ window.SR_CONFIG = {
 | 전자책 미리보기 생성 | `tools/build_ebook_preview.py` | 원고 수정 후 수동 (검사가 누락 감지) |
 | 사이트 주소 변경 | `tools/set_domain.py` | 도메인 바뀔 때 |
 | 실제 사례 일봉 스냅샷 | `tools/fetch_cases.py` | 사례 추가·수정 후 (Yahoo 접속 가능한 곳에서) |
+| 외국인·기관 순매수 수집 | `tools/fetch_flows.py` | 국내 사례 추가 전 (→ `research/flows/`, 비공개) |
+| 수급 검증 통계 | `tools/flow_study.py` | 수급 데이터 갱신 후 (→ `data/study/flow-study.json`) |
 
 정적 검사 항목: IIFE/전역 누수, literal `</script>`, 스크립트 로딩 순서, 푸터 투자 고지, 수급 실데이터 오표기, 로컬 링크·전자책 앵커, 테이블 스키마 ↔ fetch body 동기화, 정적 가격 문구 ↔ products.js 일치, genspark 잔재.
 스모크 항목: 13페이지 JS 오류/404, 390px 모바일 가로 넘침, 오프라인 샘플 폴백, 전자책 미리보기 제한, 결제 위조 URL 차단, 영수증 XSS.

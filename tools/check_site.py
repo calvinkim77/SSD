@@ -236,6 +236,26 @@ def check_prices():
     ok('price', '정적 가격 문구·서버 가격표 ↔ products.js 일치')
 
 
+def check_study():
+    """전자책·기초 강의에 적힌 수급 검증 숫자 ↔ data/study/flow-study.json"""
+    p = ROOT / 'data' / 'study' / 'flow-study.json'
+    if not p.exists():
+        return
+    g = {x['key']: x for x in json.loads(read(p))['groups']}
+    book = read(ROOT / 'content' / 'ebook-full.js')
+    m = re.search(r"조건 5를 실데이터로 검증하면', text: '(.*?)' \}", book)
+    if m:
+        t = m.group(1)
+        for key in ('acc_both_buy', 'all', 'dist_smart_sell'):
+            if f"{g[key]['avg']:+.2f}%" not in t:
+                fail('study', f'전자책 2.2 DESK NOTE 의 {key} 평균이 flow-study.json({g[key]["avg"]:+.2f}%)과 다름 — 문구 갱신 필요')
+        if f"{g['acc_both_buy']['n']}건" not in t:
+            fail('study', 'acc_both_buy 건수가 flow-study.json 과 다름')
+    if (ROOT / 'research').exists() and '/research/' not in read(ROOT / 'functions' / '_middleware.js'):
+        fail('study', 'research/ (수급 원천 데이터)가 배포 차단 목록에 없음')
+    ok('study', '수급 검증 숫자 ↔ flow-study.json 일치, 원천 데이터 비공개')
+
+
 def check_domain():
     m = re.search(r'<link rel="canonical" href="(https://[^/"]+)/?', read(ROOT / 'index.html'))
     if not m:
@@ -288,7 +308,7 @@ def check_ebook_preview():
 def main():
     for fn in (check_external_leftovers, check_iife, check_script_tag_literal, check_script_order,
                check_disclaimer, check_honesty, check_local_links, check_schema, check_prices,
-               check_ebook_preview, check_domain):
+               check_ebook_preview, check_domain, check_study):
         fn()
     if failures:
         out = sys.stderr if HOOK else sys.stdout

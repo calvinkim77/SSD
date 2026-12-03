@@ -8,6 +8,7 @@
 
 const BLOCKED_PREFIXES = [
   '/content/',      // 전자책 원고 전체 (content/ebook-full.js) — 구매자 전용
+  '/research/',     // 수급 원천 데이터 전체 — 사이트에는 사례 구간만 싣는다
   '/docs/', '/tools/', '/migrations/', '/functions/',
   '/.github/', '/.claude/', '/.preview/', '/.git/'
 ];

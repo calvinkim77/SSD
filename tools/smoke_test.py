@@ -181,19 +181,23 @@ def test_ebook_charts(browser, base):
 
 
 def test_basics(browser, base):
-    print('■ 기초 강의 (실제 일봉 6개 · 지표표 · 비교표 · 연습문제)')
+    print('■ 기초 강의 (실제 일봉 10개 · 지표표 · 비교표 · 수급 검증 · 연습문제)')
     page, errors = new_page(browser, base)
     page.goto(base + 'basics.html', wait_until='load')
-    height = page.evaluate('document.body.scrollHeight')
-    for y in range(0, height, 600):
+    y = 0
+    while y < page.evaluate('document.body.scrollHeight'):  # 차트가 그려지며 페이지가 길어진다
         page.evaluate(f'window.scrollTo(0, {y})')
         page.wait_for_timeout(80)
+        y += 600
     page.wait_for_timeout(1200)
     n = page.locator('[data-basics-chart]').count()
     drawn = page.locator('[data-basics-chart] svg').count()
     check(n >= 6 and drawn == n, f'차트 {drawn}/{n}개 렌더')
     check(page.locator('#indicatorTable tbody tr').count() == 3, '보조지표 표 3행 계산')
     check(page.locator('#compareTable tbody tr').count() == 4, '네 가지 결말 표 4행 계산')
+    check(page.locator('#flowStudy tbody tr').count() >= 6, '7강 수급 검증 표 (flow-study.json)')
+    flow_charts = page.locator('[data-basics-chart^="l7-"] svg text', has_text='억').count()
+    check(flow_charts >= 4, f'7강 차트 수급 패널 누적값 표시 ({flow_charts})')
     page.locator('.bq').first.locator('button[data-choice="b"]').click()
     check(page.locator('#quizScore').inner_text().startswith('1 / 7'), '연습문제 채점')
     page.locator('#maToggle button[data-ma="5"]').click()
