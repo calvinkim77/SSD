@@ -35,7 +35,7 @@
       <a href="pricing.html" class="nav__link">가격</a>
     </div>
     <div class="nav__cta">
-      <a href="checkout.html?product=ebook-full" class="btn btn-ghost btn-sm">전자책 구매</a>
+      <a href="classroom.html" class="btn btn-ghost btn-sm"><i class="fas fa-door-open"></i> 내 강의실</a>
       <a href="checkout.html?product=course-master" class="btn btn-primary btn-sm">수강 신청</a>
     </div>
   </nav>
@@ -105,7 +105,7 @@
         <!-- 3. 주문자 정보 -->
         <div class="panel">
           <h2><span class="mono" style="color:var(--teal);font-size:13px;margin-right:8px">03</span>주문자 정보</h2>
-          <p class="panel__hint">수강 안내와 영수증이 이 이메일로 발송됩니다.</p>
+          <p class="panel__hint">이 이메일과 주문번호로 내 강의실에 로그인합니다. 정확히 입력해 주세요.</p>
 
           <form id="orderForm" novalidate>
             <div class="form-grid">
@@ -223,7 +223,7 @@
       </div>
       <h3 id="receiptTitle">주문이 접수되었습니다</h3>
     </div>
-    <p>아래 주문번호를 저장해 주세요. 확인 메일이 발송됩니다.</p>
+    <p>아래 주문번호를 꼭 저장해 주세요. 내 강의실 로그인에 필요합니다.</p>
 
     <div class="receipt" id="receiptBody"></div>
 
@@ -233,7 +233,8 @@
 
     <div style="display:flex;gap:10px;flex-wrap:wrap">
       <button class="btn btn-primary" id="copyOrderBtn" style="flex:1"><i class="fas fa-copy"></i> 주문번호 복사</button>
-      <button class="btn btn-ghost" id="closeModalBtn" style="flex:1">확인</button>
+      <a class="btn btn-ghost" href="classroom.html" style="flex:1"><i class="fas fa-door-open"></i> 내 강의실</a>
+      <button class="btn btn-ghost" id="closeModalBtn" style="flex:1">닫기</button>
     </div>
   </div>
 </div>

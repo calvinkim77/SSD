@@ -10,6 +10,8 @@
    환경변수(암호화): TOSS_SECRET_KEY  (test_sk_... / live_sk_...)   바인딩: DB (D1)
    ============================================================ */
 
+import { addGrant } from '../../../server/auth.js';
+
 const TOSS_CONFIRM = 'https://api.tosspayments.com/v1/payments/confirm';
 
 function json(status, body) {
@@ -44,7 +46,7 @@ export async function onRequestPost(context) {
     return json(400, { message: '결제 정보가 올바르지 않습니다.' });
   }
 
-  const order = await env.DB.prepare('SELECT id, amount, currency, status, product_name FROM orders WHERE order_no = ?')
+  const order = await env.DB.prepare('SELECT id, amount, currency, status, product_id, product_name, buyer_email FROM orders WHERE order_no = ?')
     .bind(orderId).first();
   if (!order) return json(404, { message: '주문을 찾을 수 없습니다.' });
   if (order.status === '결제 완료') return json(200, { ok: true, orderId: orderId, already: true });
@@ -79,6 +81,8 @@ export async function onRequestPost(context) {
     method: data.method || '', order_name: order.product_name, approved_at: approvedAt
   });
   await env.DB.prepare("UPDATE orders SET status = '결제 완료' WHERE id = ?").bind(order.id).run();
+  /* 수강·열람 권한 부여 — 내 강의실 로그인은 이 이메일 + 주문번호로 한다 */
+  await addGrant(env, { email: order.buyer_email, product_id: order.product_id, order_no: orderId, source: 'toss' });
   return json(200, { ok: true, orderId: orderId, approvedAt: approvedAt });
 }
 

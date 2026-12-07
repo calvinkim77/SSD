@@ -5,10 +5,41 @@
 (function () {
   'use strict';
 
-  const book = window.SR && window.SR.ebook;
+  if (!document.getElementById('bookContent') || !window.SR || !window.SR.ebook || !window.SR.blocks) return;
+
+  /* 무료 미리보기 범위 — tools/build_ebook_preview.py 가 이 값을 읽는다 */
+  const PREVIEW_CHAPTERS = 2;
+
+  /* ---------- 부팅: 로그인한 구매자면 전체 원고(/api/content)를 받아 전부 렌더 ---------- */
+  function boot() {
+    const preview = () => run(window.SR.ebook, PREVIEW_CHAPTERS, null);
+    if (!/^https?:/.test(location.protocol)) return preview();
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 2500);
+    fetch('/api/me', { credentials: 'same-origin', signal: ctl.signal })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((me) => {
+        clearTimeout(timer);
+        if (!me || !(me.access || []).includes('ebook-full')) return preview();
+        const sc = document.createElement('script');
+        sc.src = '/api/content/ebook-full/ebook-full.js';
+        sc.onload = () => run(window.SR.ebook, Infinity, me.email);
+        sc.onerror = preview;
+        document.head.appendChild(sc);
+      })
+      .catch(() => { clearTimeout(timer); preview(); });
+  }
+
+  function run(book, previewChapters, buyer) {
   const content = document.getElementById('bookContent');
   const tocEl = document.getElementById('readerToc');
   if (!book || !content || !tocEl) return;
+  if (buyer) {
+    const badge = document.querySelector('.reader-cover__badge');
+    if (badge) badge.textContent = '구매자 전체 열람 · ' + buyer;
+    document.title = '전자책 | 수급 레이더 풀패키지';
+    document.body.classList.add('is-buyer');
+  }
 
   const sideEl = document.getElementById('readerSide');
   const tocToggle = document.getElementById('tocToggle');
@@ -40,133 +71,15 @@
   const secId = (chNo, secNo) => 'sec-' + chNo + '-' + String(secNo).replace(/\./g, '-');
   const chId = (chNo) => 'ch-' + chNo;
 
-  /* 무료 미리보기 범위: 1장 ~ PREVIEW_CHAPTERS 장까지만 본문을 렌더합니다.
+  /* 무료 미리보기 범위: 1장 ~ previewChapters 장까지만 본문을 렌더합니다 (구매자는 Infinity).
      나머지 장은 제목·요약·절 목록만 보여주고 구매 안내로 연결합니다.
-     공개 파일 js/ebook-content.js 는 tools/build_ebook_preview.py 가 이 값을 읽어
-     content/ebook-full.js 에서 생성하므로, 미리보기 밖 장의 본문은 아예 배포되지 않습니다.
-     이 값을 바꾸면 생성 스크립트를 다시 실행하세요. */
-  const PREVIEW_CHAPTERS = 2;
+     공개 파일 js/ebook-content.js 에는 미리보기 밖 장의 본문이 아예 없다 (tools/build_ebook_preview.py). */
   const BUY_URL = 'checkout.html?product=ebook-full';
-  const isLocked = (ch) => Number(ch.no) > PREVIEW_CHAPTERS;
+  const isLocked = (ch) => Number(ch.no) > previewChapters;
 
-  const CALL_OUT = {
-    key: { icon: 'fa-key', label: 'KEY POINT' },
-    warn: { icon: 'fa-triangle-exclamation', label: 'CAUTION' },
-    tip: { icon: 'fa-lightbulb', label: 'TIP' },
-    desk: { icon: 'fa-user-secret', label: 'DESK NOTE' }
-  };
-
-  /* ---------- 차트 블록 (js/candles.js) ----------
-     { type:'chart', scenario:'accumulation', title, caption, ma:[5,20], trend:true|[from,to] }  → 개념도
-     { type:'chart', real:{ id, symbol, name, from, to }, title, caption, ma, trend }            → 실제 일봉 */
-  const chartSpecs = [];
-  function chartFigure(b) {
-    const id = chartSpecs.push(b) - 1;
-    const real = !!b.real;
-    const ma = b.ma || [5, 20, 60];
-    const legend = (window.SR.candles ? window.SR.candles.legendHtml(ma,
-      [['acc', '매집봉'], ['dist', '분산봉']].concat(b.trend ? [['trend', '추세선']] : [])) : '');
-    return '<figure class="cchart" data-chart="' + id + '">' +
-      '<div class="cchart__head"><h5 class="cchart__title">' + esc(b.title || '') + '</h5>' +
-        '<span class="cchart__tag' + (real ? ' cchart__tag--real' : '') + '">' +
-        (real ? '실제 일봉 · ' + esc(b.real.name) : '개념도 · 모식 데이터') + '</span></div>' +
-      legend +
-      '<div class="cchart__plot" data-plot></div>' +
-      (real ? '<div class="cchart__stats" data-stats></div>' : '') +
-      (b.caption ? '<figcaption class="cchart__cap">' + esc(b.caption) + '</figcaption>' : '') +
-      '<div class="cchart__src">' + (real
-        ? '자료: Yahoo Finance 일봉(수정주가) ' + esc(b.real.from) + ' ~ ' + esc(b.real.to) +
-          ' · ▲▼ 는 2.2절 조건 1–3 자동 판정. 수급 주체(조건 5)는 KRX 정보데이터시스템 [투자자별 거래실적]에서 확인하세요.'
-        : '개념도는 원리 설명을 위한 모식 데이터입니다. ▲▼ 는 2.2절 조건 1–3 자동 판정.') +
-      '</div></figure>';
-  }
-
-  function statHtml(label, value, cls) {
-    return '<div class="cchart__stat"><em>' + esc(label) + '</em><b' + (cls ? ' class="' + cls + '"' : '') + '>' +
-      esc(value) + '</b></div>';
-  }
-  const pct = (v) => (v >= 0 ? '+' : '') + v.toFixed(1) + '%';
-
-  function mountCharts(root) {
-    const C = window.SR.candles;
-    if (!C) return;
-    const figs = Array.from(root.querySelectorAll('.cchart[data-chart]'));
-    const start = (fig) => {
-      if (fig.dataset.mounted) return;
-      fig.dataset.mounted = '1';
-      const b = chartSpecs[Number(fig.dataset.chart)];
-      const plot = fig.querySelector('[data-plot]');
-      const opts = { height: window.innerWidth < 640 ? 280 : 340, ma: b.ma || [5, 20, 60], trend: b.trend || false };
-      if (!b.real) {
-        C.mount(plot, C.scenario(b.scenario), opts);
-        return;
-      }
-      plot.style.height = opts.height + 'px';
-      plot.innerHTML = '<div class="cchart__fail">' + esc(b.real.name) + ' 일봉을 불러오는 중…</div>';
-      C.loadReal(b.real).then((candles) => {
-        const chart = C.mount(plot, candles, opts);
-        const s = C.summary(chart.rows);
-        const stats = fig.querySelector('[data-stats]');
-        if (stats) {
-          stats.innerHTML =
-            statHtml('기간 수익률', pct(s.ret), s.ret >= 0 ? 'up' : 'down') +
-            statHtml('매집봉 ▲', s.accCount + '회') +
-            statHtml('분산봉 ▼', s.distCount + '회') +
-            (s.firstAcc ? statHtml('첫 매집봉 ' + s.firstAcc.t + ' 이후', pct(s.retAfterFirstAcc),
-              s.retAfterFirstAcc >= 0 ? 'up' : 'down') : '') +
-            statHtml('최대 거래량 ' + s.peakVol.t, s.peakVol.volRatio.toFixed(1) + '배');
-        }
-      }).catch(() => {
-        plot.innerHTML = '<div class="cchart__fail">실제 일봉을 지금 불러오지 못했습니다.<br>' +
-          esc(b.real.name) + ' (' + esc(b.real.symbol) + ') ' + esc(b.real.from) + ' ~ ' + esc(b.real.to) +
-          '<br>네트워크 상태를 확인한 뒤 새로고침해 주세요.</div>';
-      });
-    };
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((entries) => {
-        entries.forEach((en) => { if (en.isIntersecting) { start(en.target); io.unobserve(en.target); } });
-      }, { rootMargin: '400px 0px' });
-      figs.forEach((f) => io.observe(f));
-    } else {
-      figs.forEach(start);
-    }
-  }
-
-  /* ---------- block renderer ---------- */
-  function renderBlocks(blocks) {
-    return (blocks || []).map((b) => {
-      if (!b) return '';
-      switch (b.type) {
-        case 'h':
-          return '<h4>' + esc(b.text) + '</h4>';
-        case 'p':
-        case 'prose':
-          return '<p>' + esc(b.text) + '</p>';
-        case 'list':
-          return '<ul>' + (b.items || []).map((it) => '<li>' + esc(it) + '</li>').join('') + '</ul>';
-        case 'table':
-          return '<div class="reader-table-wrap"><div class="reader-table-scroll"><table class="reader-table">' +
-            '<thead><tr>' + (b.head || []).map((h) => '<th>' + esc(h) + '</th>').join('') + '</tr></thead>' +
-            '<tbody>' + (b.rows || []).map((r) => '<tr>' +
-              (r || []).map((c) => '<td>' + esc(c) + '</td>').join('') + '</tr>').join('') +
-            '</tbody></table></div></div>';
-        case 'callout': {
-          const tone = CALL_OUT[b.tone] ? b.tone : 'key';
-          const meta = CALL_OUT[tone];
-          return '<div class="reader-callout reader-callout--' + tone + '">' +
-            '<div class="reader-callout__title"><i class="fas ' + meta.icon + '"></i>' +
-            esc(b.title || meta.label) + '</div>' +
-            '<p>' + esc(b.text) + '</p></div>';
-        }
-        case 'formula':
-          return '<div class="reader-formula">' + esc(b.text) + '</div>';
-        case 'chart':
-          return chartFigure(b);
-        default:
-          return '';
-      }
-    }).join('');
-  }
+  /* 블록·차트 렌더는 공용 js/blocks.js (강의 플레이어와 같은 모양) */
+  const renderBlocks = (blocks) => window.SR.blocks.render(blocks);
+  const mountCharts = (root) => window.SR.blocks.mount(root, { storePrefix: 'sr_check_ebook' });
 
   /* ---------- 본문 렌더 ---------- */
   function renderLockedChapter(ch) {
@@ -192,7 +105,7 @@
     return '<div class="reader-paywall" id="paywall">' +
       '<div class="reader-paywall__mark"><i class="fas fa-lock"></i></div>' +
       '<div class="reader-paywall__eyebrow">무료 미리보기는 여기까지</div>' +
-      '<h3>' + PREVIEW_CHAPTERS + '장까지 읽으셨습니다. 나머지 ' + locked.length + '개 장은 풀 패키지에서 이어집니다.</h3>' +
+      '<h3>' + previewChapters + '장까지 읽으셨습니다. 나머지 ' + locked.length + '개 장은 풀 패키지에서 이어집니다.</h3>' +
       '<p>' + locked.map((c) => esc(c.no + '장 ' + c.title)).join(' · ') + '</p>' +
       '<div class="reader-paywall__cta">' +
         '<a href="' + BUY_URL + '" class="btn btn-primary"><i class="fas fa-book"></i> 풀 패키지 구매하기</a>' +
@@ -249,7 +162,7 @@
   const metaEl = document.querySelector('.reader-side__meta');
   if (metaEl) {
     metaEl.innerHTML = '<span id="pageCount">' + String(book.totalPages || 100) + '</span>페이지 · ' +
-      book.chapters.length + '장 ' + secTotal + '절 · 무료 1–' + PREVIEW_CHAPTERS + '장';
+      book.chapters.length + '장 ' + secTotal + (buyer ? '절 · 전체 열람' : '절 · 무료 1–' + previewChapters + '장');
   }
 
   /* ---------- 진행률 & 현재 장 ---------- */
@@ -387,12 +300,17 @@
   updateActive();
 
   /* 초기 렌더 후 레이아웃이 바뀌므로 한 번 더 보정 */
-  window.addEventListener('load', () => {
+  /* 로그인 확인 뒤 렌더되면 load 가 이미 지났을 수 있다 — 그때는 바로 실행 */
+  const afterLoad = () => {
     updateProgress();
     updateActive();
     if (location.hash) {
       const target = document.getElementById(location.hash.slice(1));
       if (target) scrollToY(target.getBoundingClientRect().top + window.scrollY - navH - 16);
     }
-  });
+  };
+  if (document.readyState === 'complete') afterLoad(); else window.addEventListener('load', afterLoad);
+  }
+
+  boot();
 })();

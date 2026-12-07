@@ -17,11 +17,18 @@ const tables = await load('functions/tables/[[path]].js');
 const confirm = await load('functions/api/toss/confirm.js');
 const yahoo = await load('functions/api/yahoo.js');
 const middleware = await load('functions/_middleware.js');
+const login = await load('functions/api/auth/login.js');
+const logout = await load('functions/api/auth/logout.js');
+const me = await load('functions/api/me.js');
+const content = await load('functions/api/content/[[path]].js');
+const admin = await load('functions/api/admin/grant.js');
+const auth = await load('server/auth.js');
 
 /* ---------- D1 흉내 ---------- */
 function makeD1() {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(path.join(ROOT, 'migrations/0001_init.sql'), 'utf8'));
+  db.exec(readFileSync(path.join(ROOT, 'migrations/0002_grants.sql'), 'utf8'));
   return {
     raw: db,
     prepare(sql) {
@@ -29,7 +36,8 @@ function makeD1() {
       const stmt = {
         bind(...a) { args = a; return stmt; },
         async run() { const r = db.prepare(sql).run(...args); return { meta: { changes: Number(r.changes) } }; },
-        async first() { return db.prepare(sql).get(...args) || null; }
+        async first() { return db.prepare(sql).get(...args) || null; },
+        async all() { return { results: db.prepare(sql).all(...args) }; }
       };
       return stmt;
     }
@@ -202,7 +210,7 @@ console.log('■ _middleware (비공개 경로 차단)');
 {
   const M = (p) => call(middleware, 'GET', p);
   for (const p of ['/content/ebook-full.js', '/docs/BACKEND.md', '/tools/check_site.py', '/migrations/0001_init.sql',
-    '/CLAUDE.md', '/.github/workflows/ci.yml', '/research/flows/000660.json', '/%63ontent/ebook-full.js', '//content/ebook-full.js', '/functions/api/yahoo.js']) {
+    '/CLAUDE.md', '/.github/workflows/ci.yml', '/research/flows/000660.json', '/server/auth.js', '/content/course-basic/l02.json', '/%63ontent/ebook-full.js', '//content/ebook-full.js', '/functions/api/yahoo.js']) {
     const r = await M(p);
     check(r.status === 404, '차단: ' + p);
   }
@@ -212,6 +220,93 @@ console.log('■ _middleware (비공개 경로 차단)');
   }
   const r = await M('/index.html');
   check(r.headers.get('X-Content-Type-Options') === 'nosniff', '보안 헤더 추가');
+}
+
+/* ---------- 구매자 계정 · 권한 · 유료 콘텐츠 ---------- */
+console.log('■ 구매자 로그인 · 권한 · 콘텐츠 제공');
+{
+  const DB = makeD1();
+  const ASSETS = { async fetch(req) {
+    const p = new URL(req.url).pathname;
+    try { return new Response(readFileSync(path.join(ROOT, p))); } catch (e) { return new Response('nf', { status: 404 }); }
+  } };
+  const env = { DB, ASSETS, SESSION_SECRET: 'test-secret-0123456789abcdef', TOSS_SECRET_KEY: 'test_sk_dummy', ADMIN_KEY: 'admin-key-0123456789abcdef-XYZ' };
+  const withCookie = (method, url, body, cookie, mod, params, extraHeaders) => {
+    const headers = Object.assign({ 'Content-Type': 'application/json' }, cookie ? { Cookie: cookie } : {}, extraHeaders || {});
+    const request = new Request('https://supply-radar.pages.dev' + url, { method, headers, body: body === undefined ? undefined : JSON.stringify(body) });
+    const h = mod['onRequest' + method[0] + method.slice(1).toLowerCase()] || mod.onRequest;
+    return h({ request, env, params: params || {} });
+  };
+  const cookieOf = (res) => (res.headers.get('Set-Cookie') || '').split(';')[0];
+
+  // 1) 주문 → 토스 승인 → 권한 자동 부여
+  await T('POST', 'orders', order({ order_no: 'SR-20261207-AAAA', product_id: 'course-basic', amount: 149000, buyer_email: 'Buyer@Example.com' }), env);
+  const realFetch = globalThis.fetch;
+  globalThis.fetch = async () => new Response(JSON.stringify({ status: 'DONE', approvedAt: '2026-12-07T10:00:00+09:00' }), { status: 200 });
+  await call(confirm, 'POST', '/api/toss/confirm', { paymentKey: 'pk', orderId: 'SR-20261207-AAAA', amount: 149000 }, env);
+  globalThis.fetch = realFetch;
+  check(DB.raw.prepare("SELECT COUNT(*) n FROM grants WHERE email='buyer@example.com' AND product_id='course-basic'").get().n === 1, '토스 승인 시 권한 부여 (이메일 소문자)');
+
+  // 2) 로그인
+  let res = await withCookie('POST', '/api/auth/login', { email: 'buyer@example.com', order_no: 'SR-WRONG' }, null, login);
+  check(res.status === 401, '틀린 주문번호 401');
+  res = await withCookie('POST', '/api/auth/login', { email: 'BUYER@example.com ', order_no: 'sr-20261207-aaaa' }, null, login);
+  const cookie = cookieOf(res);
+  const loginBody = await res.json();
+  check(res.status === 200 && cookie.startsWith('sr_session='), '이메일 대소문자·주문번호 소문자 허용, 쿠키 발급');
+  check((res.headers.get('Set-Cookie') || '').includes('HttpOnly') && res.headers.get('Set-Cookie').includes('Secure'), '쿠키 HttpOnly · Secure');
+  check(loginBody.access.includes('course-basic') && loginBody.access.includes('ebook-full'), '입문 과정 = 강의 + 전자책 열람');
+
+  // 3) /api/me
+  res = await withCookie('GET', '/api/me', undefined, cookie, me);
+  check(res.status === 200 && (await res.json()).products.includes('course-basic'), '/api/me 보유 상품');
+  res = await withCookie('GET', '/api/me', undefined, null, me);
+  check(res.status === 401, '쿠키 없으면 401');
+  const forged = cookie.replace(/\.[^.]+$/, '.AAAA');
+  res = await withCookie('GET', '/api/me', undefined, forged, me);
+  check(res.status === 401, '서명 위조 쿠키 401');
+  const tampered = 'sr_session=' + btoa(JSON.stringify({ e: 'evil@x.com', x: 9999999999 })).replace(/=+$/, '') + '.' + cookie.split('.')[1];
+  res = await withCookie('GET', '/api/me', undefined, tampered, me);
+  check(res.status === 401, '다른 이메일로 바꾼 쿠키 401');
+  const old = (await auth.makeSessionCookie(env, 'buyer@example.com', Date.now() - 40 * 86400 * 1000)).split(';')[0];
+  res = await withCookie('GET', '/api/me', undefined, old, me);
+  check(res.status === 401, '만료 쿠키 401');
+
+  // 4) 유료 콘텐츠
+  const C = (key, file, ck) => withCookie('GET', '/api/content/' + key + '/' + file, undefined, ck, content, { path: [key, file] });
+  res = await C('ebook-full', 'ebook-full.js', cookie);
+  check(res.status === 200 && (await res.text()).includes('window.SR.ebook'), '전자책 전체 원고 제공 (입문 과정 포함 혜택)');
+  res = await C('course-basic', 'l02.json', cookie);
+  check(res.status === 200 && (await res.json()).lesson === 2, '강의 2강 제공');
+  res = await C('course-basic', 'l02.json', null);
+  check(res.status === 401, '미로그인 콘텐츠 401');
+  res = await C('course-basic', '..%2Fsecret.json', cookie);
+  check(res.status === 404, '경로 조작 거부');
+  res = await C('research', 'flows.json', cookie);
+  check(res.status === 404, '목록에 없는 콘텐츠 키 404');
+
+  // 5) 관리자 부여 · 취소
+  const A = (body, key) => withCookie('POST', '/api/admin/grant', body, null, admin, {}, key ? { Authorization: 'Bearer ' + key } : {});
+  res = await A({ action: 'grant', email: 'bank@example.com', product_id: 'ebook-full', order_no: 'BANK-0001' });
+  check(res.status === 401, '관리자 키 없으면 401');
+  res = await A({ action: 'grant', email: 'bank@example.com', product_id: 'ebook-full', order_no: 'BANK-0001' }, 'wrong-key-0123456789abcdef-XYZ');
+  check(res.status === 401, '틀린 관리자 키 401');
+  res = await A({ action: 'grant', email: 'bank@example.com', product_id: 'ebook-full', order_no: 'BANK-0001' }, env.ADMIN_KEY);
+  check(res.status === 200, '무통장 입금 수동 부여');
+  res = await withCookie('POST', '/api/auth/login', { email: 'bank@example.com', order_no: 'BANK-0001' }, null, login);
+  const bankCookie = cookieOf(res);
+  res = await C('course-basic', 'l02.json', bankCookie);
+  check(res.status === 403, '전자책 구매자는 강의 403');
+  res = await C('ebook-full', 'ebook-full.js', bankCookie);
+  check(res.status === 200, '전자책 구매자는 원고 200');
+  res = await A({ action: 'revoke', email: 'bank@example.com', product_id: 'ebook-full', order_no: 'BANK-0001' }, env.ADMIN_KEY);
+  check(res.status === 200, '환불 시 권한 취소');
+  res = await C('ebook-full', 'ebook-full.js', bankCookie);
+  check(res.status === 403, '취소 후 원고 403 (쿠키가 남아 있어도)');
+
+  // 6) 로그아웃
+  res = await withCookie('POST', '/api/auth/logout', {}, cookie, logout);
+  check((res.headers.get('Set-Cookie') || '').includes('Max-Age=0'), '로그아웃 쿠키 삭제');
 }
 
 console.log(failures ? `\n✗ Functions 테스트 실패 ${failures}건` : '\n✓ Functions 테스트 통과');

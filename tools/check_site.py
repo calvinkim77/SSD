@@ -51,7 +51,9 @@ SCRIPT_ORDER = {
     'patterns.html': ['config', 'products', 'market', 'live', 'site'],
     'pricing.html': ['products', 'site'],
     'radar.html': ['config', 'products', 'market', 'live', 'supply-api', 'site', 'radar'],
-    'read.html': ['ebook-content', 'candles', 'site', 'reader'],
+    'read.html': ['ebook-content', 'candles', 'blocks', 'site', 'reader'],
+    'course.html': ['candles', 'blocks', 'site', 'course'],
+    'classroom.html': ['products', 'site', 'classroom'],
     'stock.html': ['config', 'products', 'market', 'supply-api', 'live', 'site', 'stock'],
     'support.html': ['products', 'site'],
 }

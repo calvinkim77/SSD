@@ -228,7 +228,7 @@
     }
     if (el.receiptNotice) {
       el.receiptNotice.innerHTML = (extra && extra.approved)
-        ? '<b>결제 완료</b> — 영수증과 이용 안내가 <b>' + esc(order.buyer_email) + '</b> 로 발송됩니다.'
+        ? '<b>결제 완료</b> — <a href="classroom.html">내 강의실</a>에서 <b>' + esc(order.buyer_email) + '</b> 과 주문번호 <b>' + esc(order.order_no) + '</b> 로 로그인하면 바로 열람할 수 있습니다.'
         : '<b>' + esc((extra && extra.label) || '데모(테스트) 모드') + '</b> — 실제 카드 승인 없이 주문과 결제 기록만 저장되었습니다. ' +
           '운영 시 <code>js/config.js</code> 의 <code>pg.provider</code> 를 <code>toss</code> 또는 <code>stripe</code> 로 바꾸면 실제 결제창이 열립니다.';
     }
@@ -491,7 +491,11 @@
         ['결제 키', outcome.paymentKey],
         ['상태', '승인 완료']
       ]);
-      if (el.receiptNotice) el.receiptNotice.innerHTML = '<b>결제 승인 완료</b> — 이용 안내가 이메일로 발송됩니다.';
+      if (el.receiptNotice) {
+        el.receiptNotice.innerHTML = '<b>결제 승인 완료</b> — 결제에 쓴 이메일과 주문번호 <b>' + esc(outcome.orderId) + '</b> 로 ' +
+          '<a href="classroom.html">내 강의실</a>에 로그인하면 바로 수강·열람할 수 있습니다. 주문번호를 꼭 보관해 주세요.';
+      }
+      if (el.copyBtn) el.copyBtn.dataset.orderNo = outcome.orderId || '';
       el.modal.classList.add('is-open');
       document.body.style.overflow = 'hidden';
       window.showToast('결제가 완료되었습니다.');
