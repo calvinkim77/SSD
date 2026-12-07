@@ -1,6 +1,9 @@
 /* ============================================================
    supply-radar — product catalog & payment method config
    checkout.html / pricing.html 이 공유하는 단일 소스
+   status: 'on'   = 지금 판매·즉시 제공 (결제 → 내 강의실에서 바로 열람)
+           'soon' = 준비 중. 결제 불가, 대기 신청만 받는다 (서버 CATALOG 에도 없음)
+   features 에는 실제로 제공하는 것만 적는다 (README 6장 · 데이터 정직성)
    ============================================================ */
 window.SR = window.SR || {};
 
@@ -8,25 +11,27 @@ window.SR.products = {
   'ebook-full': {
     id: 'ebook-full',
     type: 'ebook',
-    name: '수급 레이더 풀 패키지 (100p)',
+    status: 'on',
+    name: '수급 레이더 풀 패키지 (전자책)',
     short: '전자책 · 풀 패키지',
-    desc: '매집봉·장기 매집·우상향 종목 선별까지 100페이지로 완성한 종합판',
+    desc: '매집봉·장기 매집·우상향 종목 선별까지 8장 32절로 정리한 종합판 — 실제 일봉 사례 차트 수록',
     price: 59000,
     listPrice: 89000,
     currency: 'KRW',
-    pages: 'PDF 100p · 워크시트 8종 · 사례 60건',
-    badge: '신규',
+    pages: '8장 32절 · 약 100페이지 분량 · 웹 리더',
+    badge: '바로 열람',
     features: [
-      'PDF 100페이지 (전 8장 32절)',
-      '매집봉 판별 워크시트 8종',
-      '소부장 중소형주 사례 60건',
-      '거래량 검증 체크리스트',
-      '평생 업데이트 (2판 무료)'
+      '전 8장 32절 웹 리더 열람 (결제 즉시)',
+      '실제 종목 일봉 사례 차트 + 개념도 · 모식 데이터',
+      '데스크 노트 · 매집봉 판별 체크리스트',
+      '브라우저 인쇄로 PDF 저장 (개인 소장용)',
+      '개정 내용 무료 반영'
     ]
   },
   'ebook-supply-101': {
     id: 'ebook-supply-101',
     type: 'ebook',
+    status: 'soon',
     name: '수급 레이더 입문 전자책',
     short: '전자책 · 입문',
     desc: '세력 매집의 원리를 128페이지로 정리한 PDF + 예제 파일',
@@ -45,6 +50,7 @@ window.SR.products = {
   'ebook-supply-pro': {
     id: 'ebook-supply-pro',
     type: 'ebook',
+    status: 'soon',
     name: '수급 레이더 실전 전자책',
     short: '전자책 · 실전',
     desc: '기관·외국인·프로그램 수급을 교차 검증하는 실전편 (238p)',
@@ -63,24 +69,27 @@ window.SR.products = {
   'course-basic': {
     id: 'course-basic',
     type: 'course',
+    status: 'on',
     name: '수급 레이더 입문 과정',
-    short: '강의 · 입문 (4주)',
-    desc: '수급 데이터를 처음 읽는 분을 위한 8강 온라인 클래스',
+    short: '강의 · 입문 (8강 · 텍스트·차트형)',
+    desc: '실제 일봉과 실제 투자자별 순매수로 배우는 8강 인터랙티브 강의 — 전자책 열람 포함',
     price: 149000,
     listPrice: 199000,
     currency: 'KRW',
-    duration: '총 8강 · 6시간 20분',
-    badge: '',
+    duration: '총 8강 · 약 210분 학습 분량',
+    badge: '추천',
     features: [
-      'VOD 8강 (180일 수강)',
-      '주간 수급 리포트 4회',
-      '워크시트 & 체크리스트 제공',
-      '커뮤니티 Q&A 참여'
+      '인터랙티브 강의 8강 (영상 아님 · 텍스트·실데이터 차트)',
+      '실제 일봉 · 실제 외국인/기관 순매수 사례',
+      '강의별 실습 · 퀴즈 · 수료 평가',
+      '전자책 풀 패키지 열람 포함',
+      '1강 무료 공개 · 결제 즉시 전 강의 열람'
     ]
   },
   'course-master': {
     id: 'course-master',
     type: 'course',
+    status: 'soon',
     name: '수급 레이더 마스터 클래스',
     short: '강의 · 심화 (8주)',
     desc: '국내·해외 시장을 아우르는 매집 판별 실전 과정',
@@ -100,6 +109,7 @@ window.SR.products = {
   'package-all': {
     id: 'package-all',
     type: 'package',
+    status: 'soon',
     name: '올인원 패키지',
     short: '강의 + 전자책 + 리포트',
     desc: '마스터 클래스 + 전자책 2종 + 12개월 수급 리포트',
@@ -119,6 +129,7 @@ window.SR.products = {
   'report-monthly': {
     id: 'report-monthly',
     type: 'membership',
+    status: 'soon',
     name: '수급 레이더 리포트 (월)',
     short: '구독 · 월간',
     desc: '매주 화요일 발행되는 국내·해외 수급 리포트',
@@ -134,6 +145,12 @@ window.SR.products = {
       '해지 시 다음 결제일부터 종료'
     ]
   }
+};
+
+/* 지금 결제 가능한 상품인가 */
+window.SR.isOnSale = function (id) {
+  const p = window.SR.products[id];
+  return !!(p && p.status === 'on');
 };
 
 /* 현지 통화 표기 (참고 환율, 실제 결제는 PG 견적 기준) */

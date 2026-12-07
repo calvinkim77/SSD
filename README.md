@@ -37,7 +37,9 @@
 ├─ patterns.html         매집 패턴 사전 (교육 콘텐츠)
 ├─ ai-semis.html         AI 반도체 밸류체인 (교육 콘텐츠)
 ├─ lectures.html         무료 강의 6편 (자체 제작 유사 플레이어)
-├─ courses.html          정규 과정 소개
+├─ courses.html          정규 과정 소개 (입문 과정 8강 · 마스터 준비 중)
+├─ course.html           강의 플레이어 (?c=course-basic&l=N — 1강 무료, 2강~ /api/content)
+├─ classroom.html        내 강의실 (결제 이메일 + 주문번호 로그인, 보유 상품·진도)
 ├─ ebook.html            전자책 판매 페이지
 ├─ read.html             전자책 리더 (무료 미리보기 1–2장, 3–8장 잠금)
 ├─ pricing.html          가격표·결제수단·환불정책·FAQ
@@ -222,15 +224,21 @@
 
 ### 5.2 상품 (`js/products.js` → `SR.products`)
 
-| id | 이름 | 가격 | 정가 | type |
-|---|---|---|---|---|
-| `ebook-full` | 수급 레이더 풀 패키지 (100p) | 59,000 | 89,000 | ebook |
-| `ebook-supply-101` | 수급 레이더 입문 전자책 | 29,000 | 39,000 | ebook |
-| `ebook-supply-pro` | 수급 레이더 실전 전자책 | 49,000 | 65,000 | ebook |
-| `course-basic` | 수급 레이더 입문 과정 | 149,000 | 199,000 | course |
-| `course-master` | 수급 레이더 마스터 클래스 | 590,000 | 790,000 | course |
-| `package-all` | 올인원 패키지 | 790,000 | 1,167,000 | package |
-| `report-monthly` | 수급 레이더 리포트 (월) | 39,000 | 39,000 | membership |
+| id | 이름 | 가격 | 정가 | type | status |
+|---|---|---|---|---|---|
+| `ebook-full` | 수급 레이더 풀 패키지 (전자책) | 59,000 | 89,000 | ebook | **on** |
+| `course-basic` | 수급 레이더 입문 과정 (8강 + 전자책 열람) | 149,000 | 199,000 | course | **on** |
+| `ebook-supply-101` | 수급 레이더 입문 전자책 | 29,000 | 39,000 | ebook | soon |
+| `ebook-supply-pro` | 수급 레이더 실전 전자책 | 49,000 | 65,000 | ebook | soon |
+| `course-master` | 수급 레이더 마스터 클래스 | 590,000 | 790,000 | course | soon |
+| `package-all` | 올인원 패키지 | 790,000 | 1,167,000 | package | soon |
+| `report-monthly` | 수급 레이더 리포트 (월) | 39,000 | 39,000 | membership | soon |
+
+- **status** — `on` 만 결제 가능 (checkout 선택지·서버 `CATALOG`). `soon` 은 대기 신청(`.soon-form`)만 받는다.
+  `soon` 상품으로 가는 `checkout.html?product=` 링크가 어디든 남아 있으면 `check_prices` 가 실패한다.
+  실제로 콘텐츠를 만들어 `content/` 에 넣고 `server/auth.js` `CONTENT_ACCESS` 에 연결한 뒤에만 `on` 으로 바꾼다.
+- 구매 → 열람: 토스 승인(`functions/api/toss/confirm.js`) → `grants` 기록 → 내 강의실(`classroom.html`)에서
+  결제 이메일 + 주문번호 로그인 → `/api/content/{키}/{파일}` 이 권한 확인 후 `content/` 원본 제공 (최초 열람 시각 `access_log`).
 
 - `SR.paymentMethods.KR` / `.GLOBAL` — 리전별 결제수단 6개씩 (code·label·desc·icon·tag)
 - 유틸: `SR.formatKRW`, `SR.formatUSD`, `SR.getParam`, `SR.fx`
@@ -413,4 +421,4 @@ python3 -m http.server 8000
 
 - ⚠️ `file://` 로 열면 `fetch`/CORS·상대경로 `tables/*` 가 깨집니다. 반드시 http 서버로 확인.
 - 실시간 시세는 공개 프록시 상태에 따라 실패할 수 있으며, 이때 "샘플 데이터" 배지 + 내장 값 표시가 **정상 폴백**입니다.
-- 빠른 점검 URL: `/radar.html` · `/stock.html?code=000660` · `/lectures.html` · `/read.html` · `/checkout.html?product=course-master`
+- 빠른 점검 URL: `/radar.html` · `/stock.html?code=000660` · `/lectures.html` · `/read.html` · `/checkout.html?product=course-basic` · `/course.html?c=course-basic&l=1`

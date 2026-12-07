@@ -28,7 +28,13 @@ export async function onRequestPost(context) {
     if (!EMAIL_RE.test(email)) return json(400, { message: '이메일을 확인해 주세요.' });
     const res = await env.DB.prepare('SELECT product_id, order_no, source, revoked, created FROM grants WHERE email = ? ORDER BY created')
       .bind(email).all();
-    return json(200, { email: email, grants: res.results || [] });
+    /* 유료 본문 최초 열람 기록 — 환불 요청 시 "미열람" 여부 확인 */
+    let access = [];
+    try {
+      const a = await env.DB.prepare('SELECT content_key, file, first_at FROM access_log WHERE email = ? ORDER BY first_at').bind(email).all();
+      access = a.results || [];
+    } catch (e) { /* 0003 미적용 */ }
+    return json(200, { email: email, grants: res.results || [], access: access });
   }
   const orderNo = String(b.order_no || '').trim().toUpperCase();
   if (!EMAIL_RE.test(email) || !PRODUCTS.includes(b.product_id) || !/^[A-Z0-9-]{4,40}$/.test(orderNo)) {

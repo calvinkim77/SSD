@@ -16,14 +16,10 @@
    ============================================================ */
 
 /* 서버측 가격표 — js/products.js 와 같아야 한다 (tools/check_site.py 가 검사) */
+/* 판매 중(status: 'on')인 상품만 — 준비 중 상품은 주문 자체를 받지 않는다 */
 const CATALOG = {
   'ebook-full': { price: 59000, type: 'ebook' },
-  'ebook-supply-101': { price: 29000, type: 'ebook' },
-  'ebook-supply-pro': { price: 49000, type: 'ebook' },
-  'course-basic': { price: 149000, type: 'course' },
-  'course-master': { price: 590000, type: 'course' },
-  'package-all': { price: 790000, type: 'package' },
-  'report-monthly': { price: 39000, type: 'membership' }
+  'course-basic': { price: 149000, type: 'course' }
 };
 
 /* 쿠폰 — js/checkout.js computeTotals() 와 같은 규칙 */

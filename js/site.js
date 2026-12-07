@@ -149,7 +149,7 @@
           body: JSON.stringify({
             email: email,
             market: (market && market.value) || '둘 다',
-            interest: '수급 리포트',
+            interest: form.dataset.interest || '업데이트 소식',
             source: location.pathname.split('/').pop() || 'index.html',
             agree: true,
             created: new Date().toISOString()
@@ -157,7 +157,7 @@
         });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         form.reset();
-        window.showToast('구독 신청이 접수되었습니다. 매주 화요일 수급 리포트를 보내드립니다.');
+        window.showToast('알림 신청이 접수되었습니다. 소식이 생기면 이 이메일로 알려 드립니다.');
       } catch (err) {
         window.showToast('등록에 실패했습니다. 잠시 후 다시 시도해 주세요.', 'error');
       } finally {
@@ -212,4 +212,22 @@
   document.querySelectorAll('[data-year]').forEach((el) => {
     el.textContent = String(new Date().getFullYear());
   });
+
+  /* ---------- 사업자 정보 (js/config.js business — 채운 항목만) ---------- */
+  const biz = (window.SR_CONFIG && window.SR_CONFIG.business) || {};
+  const BIZ_LABELS = [['name', '상호'], ['owner', '대표'], ['regNo', '사업자등록번호'], ['mailOrderNo', '통신판매업 신고'],
+    ['address', '주소'], ['email', '이메일'], ['phone', '전화'], ['hosting', '호스팅 제공']];
+  const bizItems = BIZ_LABELS.filter((x) => biz[x[0]]);
+  if (bizItems.length) {
+    document.querySelectorAll('.site-footer .footer-bottom').forEach((bottom) => {
+      const box = document.createElement('div');
+      box.className = 'biz-info';
+      bizItems.forEach((x) => {
+        const item = document.createElement('span');
+        item.textContent = x[1] + ' ' + biz[x[0]];
+        box.appendChild(item);
+      });
+      bottom.parentNode.insertBefore(box, bottom);
+    });
+  }
 })();

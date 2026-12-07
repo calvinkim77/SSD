@@ -51,5 +51,10 @@ python3 -m http.server 8000          # 수동 확인 → http://localhost:8000/i
 - `functions/` 에는 Workers 런타임 JS(ES module)만. npm 패키지 import 금지. 비공개 경로는 `_middleware.js` 에 등록.
 - 사이트 주소 변경: `python3 tools/set_domain.py https://새주소` (canonical·og:url·sitemap·robots 일괄).
 - 결제: 승인(`결제 완료`, `approved`)은 `functions/api/toss/confirm.js` 만 기록한다. 브라우저·`tables/*` 는 못 쓴다.
+- 판매 상품은 `js/products.js` 의 `status: 'on'` 만 (지금: ebook-full, course-basic). `soon` 상품은 결제 링크 금지 —
+  대기 신청 폼(`.soon-form` + `data-interest`)만. 실제로 줄 수 없는 것(VOD·라이브·이메일 발송·리포트)을 상품 설명에 쓰지 않는다.
+- 유료 콘텐츠 원본은 `content/` (ebook-full.js, course-basic/lNN.json). 무료 1강·목차는 `data/course/`.
+  강의 블록 렌더러는 `js/blocks.js`(SR.blocks) — 전자책 리더와 강의 플레이어 공용.
+- 판매 개시 전: `python3 tools/check_site.py --release` (js/config.js `business` 사업자 정보·PG 설정 필수). 저장소 private 전환.
 - 가격은 `js/products.js` 와 index/pricing/ebook/courses.html 정적 문구에 이중 관리된다.
   + 서버 가격표 `functions/tables/[[path]].js` 의 `CATALOG`. 세 곳을 같이 고친다 — 어긋나면 `check_prices` 가 실패한다.

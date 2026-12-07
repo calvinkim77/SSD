@@ -9,6 +9,21 @@ window.SR_CONFIG = {
      auto = API가 설정되어 있으면 시도하고, 실패하면 내장 데이터로 폴백 */
   dataMode: 'auto',
 
+  /* ---------- 사업자 정보 (전자상거래법 제10조 표시 의무) ----------
+     사업자등록·통신판매업 신고를 마친 뒤 실제 값으로 채운다.
+     채운 항목만 모든 페이지 푸터에 표시된다 (js/site.js).
+     비어 있으면 tools/check_site.py 가 경고하고, --release 검사는 실패한다 — 판매 개시 전 필수. */
+  business: {
+    name: '',            // 상호
+    owner: '',           // 대표자
+    regNo: '',           // 사업자등록번호 000-00-00000
+    mailOrderNo: '',     // 통신판매업 신고번호 제0000-서울○○-0000호
+    address: '',         // 사업장 소재지
+    email: '',           // 고객 문의 이메일
+    phone: '',           // 전화번호 (선택)
+    hosting: 'Cloudflare, Inc.'  // 호스팅 서비스 제공자
+  },
+
   /* ---------- 수급/시세 API ----------
      baseUrl 을 비워도 현재가·등락률·PER·PBR 은 js/live.js 가
      Yahoo Finance 에서 실시간으로 받아옵니다 (105종목).

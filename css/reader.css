@@ -580,6 +580,8 @@
 /* 모바일 헤더: 메뉴·목차·인쇄 3개가 390px 폭을 넘쳐 가로 스크롤이 생기던 문제 — 인쇄는 데스크톱 전용 */
 @media (max-width: 640px) {
   .reader-header #printBtn { display: none; }
+  /* 강의 플레이어: '내 강의실'은 잠금 화면·목차에서도 이동 가능 — 모바일 헤더에선 목록 버튼만 */
+  .course-body .reader-header .nav__cta .btn-primary { display: none; }
   .reader-header .nav__cta { margin-left: 8px; }
 }
 /* 그리드 항목 기본값 min-width:auto 때문에 표·수식 최소폭이 열 전체를 밀어내던 문제 (모바일 가로 넘침) */

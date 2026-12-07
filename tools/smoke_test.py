@@ -238,7 +238,7 @@ def test_checkout_xss(browser, base):
     print('■ 영수증 XSS 이스케이프')
     log = []
     page, errors = new_page(browser, base, log)
-    page.goto(base + 'checkout.html?product=course-master', wait_until='load')
+    page.goto(base + 'checkout.html?product=course-basic', wait_until='load')
     payload = '<img src=x onerror="window.__xss=1">'
     page.fill('[name="buyer_name"]', payload)
     page.fill('[name="buyer_email"]', 'test@example.com')
@@ -254,6 +254,38 @@ def test_checkout_xss(browser, base):
     page.close()
 
 
+def test_course_and_classroom(browser, base):
+    print('■ 강의 플레이어 · 내 강의실 · 준비 중 상품')
+    page, errors = new_page(browser, base)
+    page.goto(base + 'course.html?c=course-basic&l=1', wait_until='load')
+    page.wait_for_selector('.lesson-head h1', timeout=5000)
+    check(page.locator('.course-toc__item').count() == 8, '목차 8강')
+    check(page.locator('.lesson-body .bx-quiz').count() >= 1, '1강(무료) 본문·퀴즈 렌더')
+    page.locator('#doneBtn').click()
+    check(page.locator('.course-toc__item.is-done').count() == 1, '완료 표시 → 진도 반영')
+    page.goto(base + 'course.html?c=course-basic&l=3', wait_until='load')
+    page.wait_for_selector('.course-gate', timeout=5000)
+    check(page.locator('.lesson-body').count() == 0, '유료 강의는 서버 권한 없이 본문 없음 (잠금 화면)')
+    check(not errors, '강의 오류 없음' + (f' → {errors[:3]}' if errors else ''))
+    page.close()
+
+    page, errors = new_page(browser, base)
+    page.goto(base + 'classroom.html?next=https://evil.example/', wait_until='load')
+    page.wait_for_timeout(500)
+    check(page.locator('#loginForm').is_visible(), '강의실 로그인 폼 표시')
+    check(page.locator('#dashBox').is_hidden(), '로그인 전 대시보드 숨김')
+    check(not errors, '강의실 오류 없음' + (f' → {errors[:3]}' if errors else ''))
+    page.close()
+
+    page, errors = new_page(browser, base)
+    page.goto(base + 'checkout.html?product=course-master', wait_until='load')
+    opts = page.locator('#productSelect option').evaluate_all('os => os.map(o => o.value)')
+    check(opts and 'course-master' not in opts and set(opts) <= {'ebook-full', 'course-basic'}, f'결제 선택지는 판매 중 상품만 ({opts})')
+    check(page.locator('#productSelect').input_value() == 'ebook-full', '준비 중 상품 링크 → 판매 중 상품으로 대체')
+    check(page.locator('[data-region="GLOBAL"]').is_hidden(), '해외 결제 탭 숨김 (Stripe 미설정)')
+    page.close()
+
+
 def main():
     httpd, base = start_server()
     with sync_playwright() as pw:
@@ -261,7 +293,7 @@ def main():
         browser = pw.chromium.launch(executable_path=exe) if exe else pw.chromium.launch()
         try:
             for test in (test_all_pages, test_mobile_overflow, test_radar_and_stock, test_reader_preview, test_home_quiz, test_ebook_charts, test_basics, test_case_file,
-                         test_checkout_forged_return, test_checkout_xss):
+                         test_checkout_forged_return, test_checkout_xss, test_course_and_classroom):
                 try:
                     test(browser, base)
                 except Exception as e:  # 한 테스트가 죽어도 나머지는 계속

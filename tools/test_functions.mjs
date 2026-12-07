@@ -29,6 +29,7 @@ function makeD1() {
   const db = new DatabaseSync(':memory:');
   db.exec(readFileSync(path.join(ROOT, 'migrations/0001_init.sql'), 'utf8'));
   db.exec(readFileSync(path.join(ROOT, 'migrations/0002_grants.sql'), 'utf8'));
+  db.exec(readFileSync(path.join(ROOT, 'migrations/0003_access_log.sql'), 'utf8'));
   return {
     raw: db,
     prepare(sql) {
@@ -69,8 +70,8 @@ const T = (method, sub, body, env) =>
   call(tables, method, '/tables/' + sub, body, env, { path: sub.split('/') });
 
 const order = (over) => Object.assign({
-  order_no: 'SR-20261201-TEST', product_id: 'course-master', product_name: '마스터 클래스',
-  product_type: 'course', amount: 590000, currency: 'KRW', payment_region: 'KR', payment_method: '카드',
+  order_no: 'SR-20261201-TEST', product_id: 'course-basic', product_name: '수급 레이더 입문 과정',
+  product_type: 'course', amount: 149000, currency: 'KRW', payment_region: 'KR', payment_method: '카드',
   buyer_name: '홍길동', buyer_email: 'buyer@example.com', buyer_phone: '', market_interest: '둘 다',
   memo: '', status: '접수', agree_terms: true, agree_privacy: true, agree_refund: true,
   created: '1999-01-01T00:00:00Z', coupon: ''
@@ -111,18 +112,20 @@ console.log('■ tables/* (폼·주문 저장)');
   check(r.status === 409, '같은 주문번호 409');
   r = await T('POST', 'orders', order({ order_no: 'SR-2', amount: 1000 }), env);
   check(r.status === 400, '금액 조작(₩1,000) 거부 400');
-  r = await T('POST', 'orders', order({ order_no: 'SR-3', amount: 531000, coupon: 'radar10' }), env);
+  r = await T('POST', 'orders', order({ order_no: 'SR-3', amount: 134100, coupon: 'radar10' }), env);
   check(r.status === 201, '쿠폰 RADAR10 적용 금액 허용');
-  r = await T('POST', 'orders', order({ order_no: 'SR-4', amount: 531000, coupon: 'FAKE' }), env);
+  r = await T('POST', 'orders', order({ order_no: 'SR-4', amount: 134100, coupon: 'FAKE' }), env);
   check(r.status === 400, '가짜 쿠폰 할인 거부');
   r = await T('POST', 'orders', order({ order_no: 'SR-5', product_id: 'free-stuff' }), env);
   check(r.status === 400, '없는 상품 거부');
+  r = await T('POST', 'orders', order({ order_no: 'SR-5B', product_id: 'course-master', amount: 590000 }), env);
+  check(r.status === 400, '준비 중 상품(마스터 클래스) 주문 거부');
   r = await T('POST', 'orders', order({ order_no: 'SR-6', agree_refund: false }), env);
   check(r.status === 400, '필수 약관 미동의 거부');
   r = await T('POST', 'orders', order({ order_no: 'SR-7', status: '결제 완료' }), env);
   check(r.status === 201 && DB.raw.prepare("SELECT status FROM orders WHERE order_no='SR-7'").get().status === '접수',
     '주문 생성 시 결제 완료 상태 주입 불가 (접수로 저장)');
-  r = await T('POST', 'orders', order({ order_no: 'SR-8', currency: 'USD', amount: 426 }), env);
+  r = await T('POST', 'orders', order({ order_no: 'SR-8', currency: 'USD', amount: 108 }), env);
   check(r.status === 201, 'USD 주문 (환율 범위 내) 허용');
 
   r = await T('PATCH', 'orders/' + orderId, { status: '결제 대기(샌드박스)' }, env);
@@ -134,9 +137,9 @@ console.log('■ tables/* (폼·주문 저장)');
   r = await T('PATCH', 'orders/nope', { status: '결제 실패' }, env);
   check(r.status === 404, 'PATCH 없는 주문 404');
 
-  r = await T('POST', 'payments', { order_no: 'SR-20261201-TEST', status: 'approved', amount: 590000 }, env);
+  r = await T('POST', 'payments', { order_no: 'SR-20261201-TEST', status: 'approved', amount: 149000 }, env);
   check(r.status === 403, '브라우저의 approved 결제 기록 거부 403');
-  r = await T('POST', 'payments', { order_no: 'SR-20261201-TEST', status: 'sandbox', amount: 590000, approved_at: 'x' }, env);
+  r = await T('POST', 'payments', { order_no: 'SR-20261201-TEST', status: 'sandbox', amount: 149000, approved_at: 'x' }, env);
   check(r.status === 201, 'sandbox 결제 기록 허용');
   check(DB.raw.prepare("SELECT approved_at FROM payments").get().approved_at === '', 'approved_at 은 비움');
 }
@@ -159,23 +162,23 @@ console.log('■ /api/toss/confirm (결제 승인)');
     return new Response(JSON.stringify({ status: 'DONE', method: '카드', approvedAt: '2026-12-01T10:00:00+09:00' }), { status: 200 });
   };
 
-  let r = await C({ paymentKey: 'pk', orderId: 'SR-20261201-TEST', amount: 590000 }, { DB });
+  let r = await C({ paymentKey: 'pk', orderId: 'SR-20261201-TEST', amount: 149000 }, { DB });
   check(r.status === 503, '시크릿 키 없으면 503');
-  r = await C({ paymentKey: 'pk', orderId: 'NOPE', amount: 590000 });
+  r = await C({ paymentKey: 'pk', orderId: 'NOPE', amount: 149000 });
   check(r.status === 404, '없는 주문 404');
   r = await C({ paymentKey: 'pk', orderId: 'SR-20261201-TEST', amount: 100 });
   check(r.status === 400 && tossCalls.length === 0, '금액 불일치는 토스 호출 전에 거부');
-  r = await C({ paymentKey: 'pk', orderId: 'SR-20261201-TEST', amount: 590000 });
+  r = await C({ paymentKey: 'pk', orderId: 'SR-20261201-TEST', amount: 149000 });
   check(r.status === 200 && r.data.ok, '정상 승인 200');
   const auth = tossCalls[0] && tossCalls[0].init.headers.Authorization;
   check(auth === 'Basic ' + Buffer.from('test_sk_dummy:').toString('base64'), '토스에 시크릿 키 Basic 인증');
   check(DB.raw.prepare("SELECT status FROM orders WHERE order_no='SR-20261201-TEST'").get().status === '결제 완료', '주문 결제 완료');
   check(DB.raw.prepare("SELECT COUNT(*) n FROM payments WHERE status='approved'").get().n === 1, 'approved 결제 기록 1건');
-  r = await C({ paymentKey: 'pk', orderId: 'SR-20261201-TEST', amount: 590000 });
+  r = await C({ paymentKey: 'pk', orderId: 'SR-20261201-TEST', amount: 149000 });
   check(r.status === 200 && r.data.already && tossCalls.length === 1, '중복 승인 요청은 토스 재호출 없이 성공');
 
   await T('POST', 'orders', order({ order_no: 'SR-FAIL' }), env);
-  r = await C({ paymentKey: 'pk_fail', orderId: 'SR-FAIL', amount: 590000 });
+  r = await C({ paymentKey: 'pk_fail', orderId: 'SR-FAIL', amount: 149000 });
   check(r.status === 400 && r.data.message === '한도 초과', '토스 거절 메시지 전달');
   check(DB.raw.prepare("SELECT status FROM orders WHERE order_no='SR-FAIL'").get().status === '결제 실패', '거절 시 주문 결제 실패');
 
@@ -299,6 +302,11 @@ console.log('■ 구매자 로그인 · 권한 · 콘텐츠 제공');
   check(res.status === 403, '전자책 구매자는 강의 403');
   res = await C('ebook-full', 'ebook-full.js', bankCookie);
   check(res.status === 200, '전자책 구매자는 원고 200');
+  await C('ebook-full', 'ebook-full.js', bankCookie);
+  res = await A({ action: 'list', email: 'bank@example.com' }, env.ADMIN_KEY);
+  const listed = await res.json();
+  check(listed.access && listed.access.length === 1 && listed.access[0].content_key === 'ebook-full' && listed.access[0].first_at,
+    '최초 열람 기록 1건만 남음 (환불 요건 확인용)');
   res = await A({ action: 'revoke', email: 'bank@example.com', product_id: 'ebook-full', order_no: 'BANK-0001' }, env.ADMIN_KEY);
   check(res.status === 200, '환불 시 권한 취소');
   res = await C('ebook-full', 'ebook-full.js', bankCookie);

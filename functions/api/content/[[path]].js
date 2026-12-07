@@ -20,6 +20,11 @@ export async function onRequestGet(context) {
   }
   const asset = await env.ASSETS.fetch(new Request(new URL(path, request.url).toString()));
   if (!asset.ok) return json(404, { message: '콘텐츠 파일을 찾을 수 없습니다.' });
+  /* 최초 열람 기록 (환불 요건 확인용, migrations/0003). 기록 실패가 열람을 막지는 않는다. */
+  try {
+    await env.DB.prepare('INSERT OR IGNORE INTO access_log (email, content_key, file, first_at) VALUES (?, ?, ?, ?)')
+      .bind(email, parts[0], parts[1], new Date().toISOString()).run();
+  } catch (e) { /* 테이블 미생성 등 — 열람은 계속 */ }
   const type = path.endsWith('.js') ? 'application/javascript; charset=utf-8' : 'application/json; charset=utf-8';
   return new Response(asset.body, {
     status: 200,

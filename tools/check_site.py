@@ -3,6 +3,7 @@
 
 사용:  python3 tools/check_site.py          # 전체 결과 출력
        python3 tools/check_site.py --quiet  # 실패만 출력 (Claude Code 훅용)
+       python3 tools/check_site.py --release  # 판매 개시 전: 사업자 정보·PG 설정까지 필수
 종료 코드: 0 = 통과, 1 = 실패 (CI), --hook 일 때 실패는 2 (Claude Code 가 stderr 를 읽음)
 
 외부 패키지 없이 표준 라이브러리만 쓴다 (규칙 1: 빌드 도구·npm 금지).
@@ -15,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 QUIET = '--quiet' in sys.argv or '--hook' in sys.argv
 HOOK = '--hook' in sys.argv
+RELEASE = '--release' in sys.argv   # 판매 개시 전 검사: 사업자 정보·PG 키까지 요구
 
 failures = []
 passes = []
@@ -209,8 +211,11 @@ PRICE_EXTRA = {14000: 'ebook.html 세트 할인액 — checkout.js 에 세트 �
 def check_prices():
     src = read(ROOT / 'js' / 'products.js')
     products = {}
+    on_sale = set()
     for m in re.finditer(r"id:\s*'([a-z0-9-]+)'.*?price:\s*(\d+),\s*listPrice:\s*(\d+)", src, re.S):
         products[m.group(1)] = (int(m.group(2)), int(m.group(3)))
+        if re.search(r"status:\s*'on'", m.group(0)):
+            on_sale.add(m.group(1))
     if len(products) < 7:
         fail('price', f'js/products.js 에서 상품 가격을 {len(products)}개만 읽음 — 형식이 바뀌었으면 check_prices 를 고칠 것')
         return
@@ -223,15 +228,22 @@ def check_prices():
                 fail('price', f'{name}: ₩{amt} 가 js/products.js 의 어떤 가격과도 맞지 않음')
         # 구매 버튼: checkout.html?product=X ... ₩금액 → X 의 판매가와 같아야 함
         for pid, amt in re.findall(r'checkout\.html\?product=([a-z0-9-]+)"[^>]*>[^<]*₩([\d,]+)', s):
+            if pid in products and pid not in on_sale:
+                fail('price', f'{name}: 준비 중 상품 {pid} 에 구매 버튼이 있음 (status: on 만 판매)')
             if pid in products and to_int(amt) != products[pid][0]:
                 fail('price', f'{name}: {pid} 구매 버튼 ₩{amt} ≠ products.js 판매가 ₩{products[pid][0]:,}')
+    # 준비 중 상품으로 가는 결제 링크가 남아 있으면 안 된다 (모든 HTML·JS)
+    for f in [*HTML, *sorted((ROOT / 'js').glob('*.js'))]:
+        for pid in set(re.findall(r'checkout\.html\?product=([a-z0-9-]+)', read(f))):
+            if pid in products and pid not in on_sale:
+                fail('price', f'{f.relative_to(ROOT)}: 준비 중 상품 {pid} 로 가는 결제 링크 (status: on 만 판매)')
     # 서버 가격표 (functions/tables/[[path]].js CATALOG) — 결제 금액 검증에 쓰인다
     fn = ROOT / 'functions' / 'tables' / '[[path]].js'
     if fn.exists():
         server = {m.group(1): int(m.group(2)) for m in
                   re.finditer(r"'([a-z0-9-]+)':\s*\{\s*price:\s*(\d+)", read(fn))}
-        if set(server) != set(products):
-            fail('price', f'functions CATALOG 상품 목록 ≠ products.js: {sorted(set(server) ^ set(products))}')
+        if set(server) != on_sale:
+            fail('price', f'functions CATALOG 상품 목록 ≠ products.js 판매 중(status: on): {sorted(set(server) ^ on_sale)}')
         for pid, price in server.items():
             if pid in products and products[pid][0] != price:
                 fail('price', f'functions CATALOG {pid} ₩{price:,} ≠ products.js 판매가 ₩{products[pid][0]:,}')
@@ -307,10 +319,34 @@ def check_ebook_preview():
     ok('ebook', f'공개 원고는 1–{keep}장 본문만 포함, content/ebook-full.js 와 동기화')
 
 
+def check_release():
+    """판매 개시 요건 — 평소엔 안내만, --release 일 때 실패로 처리"""
+    cfg = read(ROOT / 'js' / 'config.js')
+    m = re.search(r'business:\s*\{(.*?)\n  \}', cfg, re.S)
+    missing = []
+    if m:
+        for key, label in (('name', '상호'), ('owner', '대표자'), ('regNo', '사업자등록번호'),
+                           ('mailOrderNo', '통신판매업 신고번호'), ('address', '주소'), ('email', '문의 이메일')):
+            if re.search(key + r":\s*''", m.group(1)):
+                missing.append(label)
+    else:
+        missing.append('business 블록')
+    if re.search(r"provider:\s*'demo'", cfg):
+        missing.append('PG(provider 가 demo)')
+    if missing:
+        msg = 'js/config.js 판매 개시 전 필수 항목 비어 있음: ' + ', '.join(missing)
+        if RELEASE:
+            fail('release', msg)
+        elif not QUIET:
+            print('! ' + msg + '  (python3 tools/check_site.py --release 로 확인)')
+        return
+    ok('release', '사업자 정보·PG 설정 채워짐')
+
+
 def main():
     for fn in (check_external_leftovers, check_iife, check_script_tag_literal, check_script_order,
                check_disclaimer, check_honesty, check_local_links, check_schema, check_prices,
-               check_ebook_preview, check_domain, check_study):
+               check_ebook_preview, check_domain, check_study, check_release):
         fn()
     if failures:
         out = sys.stderr if HOOK else sys.stdout

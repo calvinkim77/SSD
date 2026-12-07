@@ -13,7 +13,8 @@
   const params = new URLSearchParams(location.search);
   const initialId = params.get('product');
   const state = {
-    productId: initialId && products[initialId] ? initialId : 'ebook-full',
+    /* 준비 중(status: 'soon') 상품은 결제 불가 — 링크로 들어와도 판매 중 상품으로 바꾸고 안내한다 */
+    productId: initialId && SR.isOnSale(initialId) ? initialId : 'ebook-full',
     region: 'KR',
     method: '',
     coupon: '',
@@ -82,7 +83,7 @@
 
   /* ---------- product select ---------- */
   function buildProductSelect() {
-    el.productSelect.innerHTML = Object.keys(products).map((key) => {
+    el.productSelect.innerHTML = Object.keys(products).filter(SR.isOnSale).map((key) => {
       const p = products[key];
       const label = p.name + ' — ' + SR.formatKRW(p.price) +
         (p.type === 'membership' ? ' /월' : '');
@@ -592,6 +593,13 @@
   });
 
   /* ---------- init ---------- */
+  /* 해외 결제는 Stripe 키가 설정됐을 때만 연다 (그 전에는 국내 결제만) */
+  const pgCfg = (window.SR_CONFIG && window.SR_CONFIG.pg) || {};
+  const globalTab = el.regionSeg.querySelector('[data-region="GLOBAL"]');
+  if (globalTab && !(pgCfg.provider === 'stripe' && pgCfg.stripePublishableKey)) globalTab.hidden = true;
+  if (initialId && products[initialId] && !SR.isOnSale(initialId) && window.showToast) {
+    window.showToast(products[initialId].name + '은(는) 준비 중이라 아직 결제를 받지 않습니다. 오픈 알림은 가격 페이지에서 신청할 수 있습니다.', 'error');
+  }
   buildProductSelect();
   renderProductDetail();
   renderPayMethods();
